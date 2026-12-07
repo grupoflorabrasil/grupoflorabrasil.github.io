@@ -8,16 +8,18 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
 :root{
-  --ink:#12140f;
-  --ink-soft:#1a1d16;
-  --verde:#007038;
-  --azul:#0f1e9b;
-  --paper:#f5f1e2;
-  --paper-dim:#e9e0c9;
-  --mist:#a3ab9c;
-  --text-on-paper:#1c2418;
-  --text-muted-on-paper:#6b6355;
-  --line:rgba(245,241,226,0.12);
+  --ink:#f2eee2;
+  --ink-soft:#fffdf6;
+  --surface-2:#e9e4d5;
+  --verde:#1b7a4b;
+  --azul:#2c5fd0;
+  --paper:#1f2620;
+  --paper-dim:#454c43;
+  --mist:#6f6a5c;
+  --text-on-paper:#1f2620;
+  --text-muted-on-paper:#5f5b4d;
+  --line:rgba(62,53,33,0.14);
+  --line-forte:rgba(62,53,33,0.22);
 }
 *{box-sizing:border-box;}
 body{
@@ -185,6 +187,88 @@ body{
   border:1px solid rgba(28,36,24,0.3) !important;
   color:var(--text-on-paper);
 }
+
+/* ============================================================
+   TEMA CLARO
+   ============================================================ */
+body{
+  background:var(--ink);
+  color:var(--paper);
+  -webkit-font-smoothing:antialiased;
+}
+.agency-header{
+  border-bottom:1px solid var(--line);
+  border-image:none;
+}
+.agency-header h1{
+  font-family:'Inter',sans-serif;
+  font-style:normal;
+  font-weight:650;
+  letter-spacing:-0.8px;
+  color:var(--paper);
+}
+.agency-header .sub{
+  font-family:'Inter',sans-serif;
+  font-size:13.5px;
+  text-transform:none;
+  letter-spacing:0;
+  color:var(--mist);
+}
+.client-card{
+  background:var(--ink-soft);
+  border:1px solid var(--line);
+  border-left:3px solid var(--verde);
+  border-radius:14px;
+  padding:26px;
+  box-shadow:0 1px 2px rgba(62,53,33,0.04);
+}
+.client-card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 24px rgba(62,53,33,0.10);
+  border-color:var(--line-forte);
+}
+.client-card.esg{border-left-color:var(--azul);}
+.client-card .client-label{
+  font-family:'Inter',sans-serif;
+  font-size:11.5px;
+  text-transform:none;
+  letter-spacing:0;
+  font-weight:600;
+  color:var(--mist);
+}
+.client-card h2{
+  font-family:'Inter',sans-serif;
+  font-weight:650;
+  font-size:21px;
+  letter-spacing:-0.4px;
+  margin:0 0 6px;
+}
+.client-card .client-desc{color:var(--text-muted-on-paper);font-size:13.5px;line-height:1.5;}
+.client-card .enter-hint{color:var(--verde);font-size:13px;}
+.overlay{background:rgba(40,34,20,0.42);}
+.password-box{
+  background:var(--ink-soft);
+  border-radius:16px;
+  padding:30px;
+  box-shadow:0 24px 64px rgba(62,53,33,0.20);
+}
+.password-box h3{
+  font-family:'Inter',sans-serif;
+  font-style:normal;
+  font-weight:650;
+  font-size:19px;
+  letter-spacing:-0.3px;
+}
+.password-box input{
+  border:1px solid var(--line-forte);
+  border-radius:9px;
+  padding:11px 12px;
+}
+.password-box input:focus{
+  border-color:var(--verde);
+  box-shadow:0 0 0 3px rgba(27,122,75,0.12);
+  outline:none;
+}
 </style>
 </head>
 <body>
@@ -209,13 +293,6 @@ body{
     <div class="client-desc">Banco de imagens e dados dos participantes.</div>
     <div class="enter-hint">Clique para acessar →</div>
   </div>
-
-  <div class="client-card" id="card-curriculos">
-    <div class="client-label">Área</div>
-    <h2>Banco de Currículos</h2>
-    <div class="client-desc">Candidatos das três marcas, com busca por nome, cargo e contato.</div>
-    <div class="enter-hint">Clique para acessar →</div>
-  </div>
 </div>
 
 <div class="overlay" id="overlay-senha">
@@ -234,18 +311,15 @@ body{
 <script>
 const SENHAS = {
   marketing: '1996',
-  concurso: '1996',
-  rh: '1996'
+  concurso: '1996'
 };
 const DESTINOS = {
   marketing: 'marketing.html',
-  concurso: 'concurso.html',
-  rh: 'curriculos.html'
+  concurso: 'concurso.html'
 };
 const NOMES = {
   marketing: 'Marketing',
-  concurso: 'Concurso',
-  rh: 'Banco de Currículos'
+  concurso: 'Concurso'
 };
 
 let clienteAtual = null;
@@ -255,9 +329,6 @@ document.getElementById('card-marketing').addEventListener('click', ()=>{
 });
 document.getElementById('card-concurso').addEventListener('click', ()=>{
   abrirSenha('concurso');
-});
-document.getElementById('card-curriculos').addEventListener('click', ()=>{
-  abrirSenha('rh');
 });
 
 function abrirSenha(cliente){
