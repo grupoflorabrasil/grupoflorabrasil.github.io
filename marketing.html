@@ -1227,6 +1227,8 @@ body{
 }
 .grafico-legenda span{display:flex;align-items:center;gap:5px;}
 .grafico-legenda i{width:9px;height:9px;border-radius:50%;display:inline-block;}
+.grafico-nota{font-size:12px;color:var(--text-muted-on-paper);margin-top:8px;line-height:1.5;}
+.grafico-nota b{color:var(--paper);}
 .rec-lote{display:flex;flex-direction:column;gap:6px;margin-top:12px;}
 .rec-lote-item{
   display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;
@@ -1414,9 +1416,15 @@ body{
         <option value="valor">Medir em R$</option>
         <option value="qtd">Medir em quantidade</option>
       </select>
+      <select id="rc-tipo">
+        <option value="muda">Comparar mudas</option>
+        <option value="enx">Comparar enxertadas</option>
+        <option value="sem">Comparar sementes</option>
+      </select>
     </div>
 
     <div class="grafico-bloco" id="rec-grafico-receita"></div>
+    <div class="grafico-bloco" id="rec-grafico-lideranca"></div>
     <div class="grafico-bloco" id="rec-grafico-cultivar"></div>
     <div class="saz-bloco" id="rec-sazonalidade"></div>
     <div class="saz-bloco" id="rec-variacao"></div>
@@ -3969,6 +3977,100 @@ function graficoLinhas(series, mesesComDado, formatarTitulo){
   return `<svg viewBox="0 0 ${L} ${A}" role="img">${marcas}${rotulosMes}${linhas}</svg>`;
 }
 
+const PARES_FB = {
+  muda: {label:'Mudas pé-franco', a:{valor:'mudaFb200', qtd:'qtdMudaFb200', unidade:'un'}, b:{valor:'mudaFb300', qtd:'qtdMudaFb300', unidade:'un'}},
+  enx:  {label:'Mudas enxertadas', a:{valor:'enxFb200', qtd:'qtdEnxFb200', unidade:'un'}, b:{valor:'enxFb300', qtd:'qtdEnxFb300', unidade:'un'}},
+  sem:  {label:'Sementes',         a:{valor:'semFb200', qtd:'kgSemFb200', unidade:'kg'},  b:{valor:'semFb300', qtd:'kgSemFb300', unidade:'kg'}}
+};
+const COR_FB200 = '#1b7a4b';
+const COR_FB300 = '#e07b1f';
+
+// quem lidera cada mês: barra de 100% por mês, com a marca dos 50%
+function renderGraficoLideranca(linhas){
+  const el = document.getElementById('rec-grafico-lideranca');
+  if(!el) return;
+  const medida = medidaAtual();
+  const seletorTipo = document.getElementById('rc-tipo');
+  const chaveTipo = seletorTipo ? seletorTipo.value : 'muda';
+  const par = PARES_FB[chaveTipo] || PARES_FB.muda;
+  const ano = anoDaSazonalidade(linhas);
+  const doAno = linhas.filter(l=> l.mes.slice(0,4) === ano);
+  if(!ano || doAno.length < 2){ el.innerHTML = ''; return; }
+
+  const campoA = medida === 'qtd' ? par.a.qtd : par.a.valor;
+  const campoB = medida === 'qtd' ? par.b.qtd : par.b.valor;
+
+  const meses = new Array(12).fill(null).map(()=>({a:0, b:0, lancado:false}));
+  doAno.forEach(l=>{
+    const i = parseInt(l.mes.slice(5,7),10) - 1;
+    if(i < 0 || i > 11) return;
+    meses[i].lancado = true;
+    meses[i].a += Number(l[campoA]) || 0;
+    meses[i].b += Number(l[campoB]) || 0;
+  });
+
+  const comVenda = meses.filter(m=> m.lancado && (m.a + m.b) > 0);
+  if(!comVenda.length){ el.innerHTML = ''; return; }
+
+  const L = 900, alturaLinha = 26, topo = 10, base = 22, esq = 52, dir = 92;
+  const A = topo + alturaLinha * 12 + base;
+  const larguraUtil = L - esq - dir;
+  const unidade = medida === 'qtd' ? par.a.unidade : 'R$';
+
+  const linhasSvg = meses.map((m, i)=>{
+    const y = topo + alturaLinha * i;
+    const total = m.a + m.b;
+    const rotuloMes = `<text x="${esq - 12}" y="${(y + 15).toFixed(1)}" text-anchor="end" font-family="Inter, sans-serif" font-size="12" fill="${total ? '#6f6a5c' : '#c3bdae'}">${MESES_CURTOS[i]}</text>`;
+    if(!total){
+      return rotuloMes + `<rect x="${esq}" y="${(y + 5).toFixed(1)}" width="${larguraUtil}" height="14" rx="4" fill="rgba(62,53,33,0.05)"></rect>`;
+    }
+    const fracao = m.a / total;
+    const largA = larguraUtil * fracao;
+    const pct = Math.round(fracao * 100);
+    const titulo = `${MESES_CURTOS[i]}: FB 200 ${formataValorPar(m.a, unidade)} (${pct}%), FB 300 ${formataValorPar(m.b, unidade)} (${100-pct}%)`;
+    return rotuloMes + `<g><title>${escapeHtml(titulo)}</title>
+      <rect x="${esq}" y="${(y + 5).toFixed(1)}" width="${Math.max(largA,0).toFixed(1)}" height="14" rx="4" fill="${COR_FB200}" opacity="0.9"></rect>
+      <rect x="${(esq + largA).toFixed(1)}" y="${(y + 5).toFixed(1)}" width="${Math.max(larguraUtil - largA, 0).toFixed(1)}" height="14" rx="4" fill="${COR_FB300}" opacity="0.9"></rect>
+      <text x="${(L - dir + 10)}" y="${(y + 16).toFixed(1)}" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="${fracao >= 0.5 ? COR_FB200 : COR_FB300}">${fracao >= 0.5 ? 'FB 200' : 'FB 300'} ${Math.max(pct, 100-pct)}%</text>
+    </g>`;
+  }).join('');
+
+  const meio = esq + larguraUtil/2;
+  const marcaMeio = `<line x1="${meio}" y1="${topo}" x2="${meio}" y2="${(topo + alturaLinha*12).toFixed(1)}" stroke="#15211b" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="3 3"></line>
+    <text x="${meio}" y="${(A - 6).toFixed(1)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#9a9483">metade a metade</text>`;
+
+  const lidera200 = comVenda.filter(m=> m.a >= m.b).length;
+  const lidera300 = comVenda.length - lidera200;
+  const totalA = comVenda.reduce((s,m)=>s+m.a,0);
+  const totalB = comVenda.reduce((s,m)=>s+m.b,0);
+  const mandaNoAno = totalA >= totalB ? 'FB 200' : 'FB 300';
+
+  el.innerHTML = `
+    <div class="saz-head">
+      <h3>Quem lidera cada mês em ${escapeHtml(ano)}</h3>
+      <span class="saz-sub">${escapeHtml(par.label)}, ${medida === 'qtd' ? 'por quantidade vendida' : 'por faturamento'}</span>
+    </div>
+    <div class="grafico-wrap">
+      <div class="grafico-legenda">
+        <span><i style="background:${COR_FB200};"></i>FB 200</span>
+        <span><i style="background:${COR_FB300};"></i>FB 300</span>
+      </div>
+      <svg viewBox="0 0 ${L} ${A}" role="img">${marcaMeio}${linhasSvg}</svg>
+      <div class="grafico-nota">
+        Em ${escapeHtml(comVenda.length)} ${comVenda.length === 1 ? 'mês com venda' : 'meses com venda'},
+        a <b>FB 200 lidera ${lidera200}</b> e a <b>FB 300 lidera ${lidera300}</b>.
+        No acumulado do ano quem vende mais é a <b>${mandaNoAno}</b>,
+        com ${escapeHtml(formataValorPar(Math.max(totalA,totalB), unidade))} contra ${escapeHtml(formataValorPar(Math.min(totalA,totalB), unidade))}.
+      </div>
+    </div>`;
+}
+
+function formataValorPar(n, unidade){
+  if(unidade === 'R$') return formatBRL(n);
+  const casas = unidade === 'kg' ? 3 : 0;
+  return Number(n).toLocaleString('pt-BR', {maximumFractionDigits: casas}) + ' ' + unidade;
+}
+
 function renderGraficoReceita(linhas){
   const el = document.getElementById('rec-grafico-receita');
   if(!el) return;
@@ -4225,6 +4327,7 @@ function renderReceita(){
 
   renderRecSummary(linhas);
   renderGraficoReceita(linhas);
+  renderGraficoLideranca(linhas);
   renderGraficoCultivar(linhas);
   renderSazonalidade(linhas);
   renderVariacao(linhas);
@@ -4774,7 +4877,7 @@ document.getElementById('rec-btn-save').addEventListener('click', async ()=>{
   await saveReceita();
 });
 
-['rc-ano','rc-empresa','rc-canal','rc-medida'].forEach(id=>{
+['rc-ano','rc-empresa','rc-canal','rc-medida','rc-tipo'].forEach(id=>{
   const el = document.getElementById(id);
   if(el) el.addEventListener('change', renderReceita);
 });
