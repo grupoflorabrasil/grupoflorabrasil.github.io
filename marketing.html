@@ -1215,6 +1215,71 @@ body{
   .tabs{display:flex;width:100%;}
   .tab-btn{flex:1;padding:8px 10px;}
 }
+
+.rec-lote{display:flex;flex-direction:column;gap:6px;margin-top:12px;}
+.rec-lote-item{
+  display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;
+  background:var(--ink-soft);border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:12.5px;
+}
+.rec-lote-mes{font-weight:600;min-width:110px;}
+.rec-lote-det{color:var(--text-muted-on-paper);}
+.rec-lote-item.ok{border-left:3px solid var(--ember);}
+.rec-lote-item.erro{border-left:3px solid var(--danger);}
+.rec-lote-item.aviso{border-left:3px solid var(--amber);}
+.rec-manual, .rec-conferir{margin:14px 0;}
+.rec-manual > summary, .rec-conferir > summary{
+  cursor:pointer;font-size:12.5px;font-weight:600;color:var(--mist);
+  padding:8px 0;list-style:none;
+}
+.rec-manual > summary::before, .rec-conferir > summary::before{content:'▸ ';}
+.rec-manual[open] > summary::before, .rec-conferir[open] > summary::before{content:'▾ ';}
+.rec-manual > summary:hover, .rec-conferir > summary:hover{color:var(--paper);}
+
+/* ============================================================
+   POST-IT
+   Cada marca tem seu papel colorido, cada coluna tem sua faixa.
+   ============================================================ */
+.card{
+  border:none;
+  border-left:4px solid var(--mist-dim);
+  border-radius:8px;
+  box-shadow:0 2px 5px rgba(62,53,33,0.10);
+}
+.card:hover{box-shadow:0 5px 14px rgba(62,53,33,0.16);}
+.card.emp-flora{background:#e9f3e0;}
+.card.emp-novociclo{background:#fdeedb;}
+.card.emp-lotus{background:#fbe6e2;}
+.card-actions{border-top:1px solid rgba(62,53,33,0.14);}
+.tag{background:rgba(255,255,255,0.72);border-color:rgba(62,53,33,0.14);color:var(--text-muted-on-paper);}
+.move-btns button{border-color:rgba(62,53,33,0.22);}
+.move-btns button:not(:disabled):hover{background:rgba(255,255,255,0.6);}
+
+/* faixa colorida no topo de cada coluna */
+.board:not(.board-fin) > .column:nth-child(1){border-top:4px solid #d9a441;}
+.board:not(.board-fin) > .column:nth-child(2){border-top:4px solid #2c7ad0;}
+.board:not(.board-fin) > .column:nth-child(3){border-top:4px solid #8a5cd0;}
+.board:not(.board-fin) > .column:nth-child(4){border-top:4px solid #1b7a4b;}
+.board-fin > .column:nth-child(1){border-top:4px solid #d9a441;}
+.board-fin > .column:nth-child(2){border-top:4px solid #1b7a4b;}
+.column{padding-top:14px;}
+
+/* cartões de número com cores alternadas */
+.cat-summary > .cat-chip:nth-of-type(1){border-left:3px solid #d9a441;}
+.cat-summary > .cat-chip:nth-of-type(2){border-left:3px solid #2c7ad0;}
+.cat-summary > .cat-chip:nth-of-type(3){border-left:3px solid #8a5cd0;}
+.cat-summary > .cat-chip:nth-of-type(4){border-left:3px solid #e07b1f;}
+.cat-summary > .cat-chip:nth-of-type(5){border-left:3px solid #c0392b;}
+
+/* abas com um toque de cor quando ativas */
+.tab-btn.active{box-shadow:0 1px 2px rgba(62,53,33,0.14), inset 0 -2px 0 var(--ember);}
+
+/* legenda de cores das marcas */
+.legenda-marcas{
+  display:flex;gap:16px;flex-wrap:wrap;align-items:center;
+  font-size:12px;color:var(--mist);margin:-12px 0 18px;
+}
+.legenda-marcas span{display:flex;align-items:center;gap:6px;}
+.legenda-marcas i{width:11px;height:11px;border-radius:3px;display:inline-block;}
 </style>
 </head>
 <body>
@@ -1259,6 +1324,13 @@ body{
         <option>Flora Brasil</option>
         <option>Novo Ciclo</option>
       </select>
+    </div>
+
+    <div class="legenda-marcas">
+      <span><i style="background:#e9f3e0;border:1px solid rgba(62,53,33,0.18);"></i> Viveiro Flora Brasil</span>
+      <span><i style="background:#fdeedb;border:1px solid rgba(62,53,33,0.18);"></i> Novo Ciclo</span>
+      <span><i style="background:#fbe6e2;border:1px solid rgba(62,53,33,0.18);"></i> Lótus</span>
+      <span><i style="background:#fffdf6;border:1px solid rgba(62,53,33,0.18);"></i> Institucional</span>
     </div>
 
     <div class="board" id="board">
@@ -1839,16 +1911,23 @@ body{
     <input type="hidden" id="rec-edit-id">
 
     <div class="rec-colar-box">
-      <h4>Atalho: ler o relatório do ERP</h4>
-      <p>Pegue o relatório "Produtos Vendidos Por Período - Faturamento" e envie o PDF aqui. O painel lê sozinho o mês, o faturamento, as notas, o ticket médio e a quebra por centro de resultado.</p>
-      <input type="file" id="rec-pdf" accept="application/pdf" style="width:100%;padding:8px 0;color:var(--mist);font-size:12.5px;">
-      <div class="rec-colar-ou">ou cole o texto do relatório</div>
-      <textarea id="rec-colar" placeholder="Cole aqui o texto do relatório..."></textarea>
-      <div class="modal-actions" style="margin-top:10px;">
-        <button class="btn-secondary" id="rec-btn-ler">Ler relatório</button>
-      </div>
+      <h4>Envie o PDF e pronto</h4>
+      <p>Pegue o relatório "Produtos Vendidos Por Período - Faturamento" e solte o PDF aqui. O painel lê sozinho o mês, a empresa, o faturamento, as notas, o ticket médio, os centros de resultado e o maracujá por cultivar. Pode mandar vários meses de uma vez.</p>
+      <input type="file" id="rec-pdf" accept="application/pdf" multiple style="width:100%;padding:8px 0;color:var(--mist);font-size:12.5px;">
+      <div class="rec-lote" id="rec-lote"></div>
+      <details class="rec-manual">
+        <summary>Preencher na mão, se precisar</summary>
+        <div class="rec-colar-ou">cole o texto do relatório</div>
+        <textarea id="rec-colar" placeholder="Cole aqui o texto do relatório..."></textarea>
+        <div class="modal-actions" style="margin-top:10px;">
+          <button class="btn-secondary" id="rec-btn-ler">Ler texto colado</button>
+        </div>
+      </details>
       <div class="rec-colar-status" id="rec-colar-status"></div>
     </div>
+
+    <details class="rec-conferir" id="rec-conferir">
+    <summary>Conferir e ajustar os números</summary>
 
     <div class="field-row">
       <div class="field">
@@ -1876,46 +1955,47 @@ body{
       </div>
       <div class="field">
         <label>Faturamento (R$)</label>
-        <input type="number" id="rec-faturamento" step="0.01" min="0" placeholder="0,00">
+        <input type="text" inputmode="decimal" id="rec-faturamento" placeholder="0,00">
+        <div class="field-hint">Pode escrever do jeito brasileiro, como 42.709,45</div>
       </div>
     </div>
 
     <div class="field-row">
       <div class="field">
         <label>Quantidade de notas</label>
-        <input type="number" id="rec-notas" step="1" min="0" placeholder="0">
+        <input type="text" inputmode="decimal" id="rec-notas" placeholder="0">
       </div>
       <div class="field">
         <label>Ticket médio (R$)</label>
-        <input type="number" id="rec-ticket" step="0.01" min="0" placeholder="0,00">
+        <input type="text" inputmode="decimal" id="rec-ticket" placeholder="0,00">
       </div>
     </div>
 
     <div class="field-row">
       <div class="field">
         <label>Mudas de maracujá (R$)</label>
-        <input type="number" id="rec-maracuja" step="0.01" min="0" placeholder="0,00">
+        <input type="text" inputmode="decimal" id="rec-maracuja" placeholder="0,00">
       </div>
       <div class="field">
         <label>Mudas diversas (R$)</label>
-        <input type="number" id="rec-diversas" step="0.01" min="0" placeholder="0,00">
+        <input type="text" inputmode="decimal" id="rec-diversas" placeholder="0,00">
       </div>
     </div>
 
     <div class="field-row">
       <div class="field">
         <label>Sementes (R$)</label>
-        <input type="number" id="rec-sementes" step="0.01" min="0" placeholder="0,00">
+        <input type="text" inputmode="decimal" id="rec-sementes" placeholder="0,00">
       </div>
       <div class="field">
         <label>Revenda (R$)</label>
-        <input type="number" id="rec-revenda" step="0.01" min="0" placeholder="0,00">
+        <input type="text" inputmode="decimal" id="rec-revenda" placeholder="0,00">
       </div>
     </div>
 
     <div class="field">
       <label>Óleo e resíduos (R$)</label>
-      <input type="number" id="rec-oleo" step="0.01" min="0" placeholder="0,00">
+      <input type="text" inputmode="decimal" id="rec-oleo" placeholder="0,00">
     </div>
 
     <div class="rec-colar-ou" style="margin-top:18px;">Maracujá por cultivar</div>
@@ -1923,61 +2003,61 @@ body{
     <div class="field-row">
       <div class="field">
         <label>Muda FB 200 (R$)</label>
-        <input type="number" id="rec-mudaFb200" step="0.01" min="0" placeholder="0,00">
+        <input type="text" inputmode="decimal" id="rec-mudaFb200" placeholder="0,00">
       </div>
       <div class="field">
         <label>Muda FB 200 (unidades)</label>
-        <input type="number" id="rec-qtdMudaFb200" step="1" min="0" placeholder="0">
+        <input type="text" inputmode="decimal" id="rec-qtdMudaFb200" placeholder="0">
       </div>
     </div>
     <div class="field-row">
       <div class="field">
         <label>Muda FB 300 (R$)</label>
-        <input type="number" id="rec-mudaFb300" step="0.01" min="0" placeholder="0,00">
+        <input type="text" inputmode="decimal" id="rec-mudaFb300" placeholder="0,00">
       </div>
       <div class="field">
         <label>Muda FB 300 (unidades)</label>
-        <input type="number" id="rec-qtdMudaFb300" step="1" min="0" placeholder="0">
+        <input type="text" inputmode="decimal" id="rec-qtdMudaFb300" placeholder="0">
       </div>
     </div>
     <div class="field-row">
       <div class="field">
         <label>Enxertada FB 200 (R$)</label>
-        <input type="number" id="rec-enxFb200" step="0.01" min="0" placeholder="0,00">
+        <input type="text" inputmode="decimal" id="rec-enxFb200" placeholder="0,00">
       </div>
       <div class="field">
         <label>Enxertada FB 200 (unidades)</label>
-        <input type="number" id="rec-qtdEnxFb200" step="1" min="0" placeholder="0">
+        <input type="text" inputmode="decimal" id="rec-qtdEnxFb200" placeholder="0">
       </div>
     </div>
     <div class="field-row">
       <div class="field">
         <label>Enxertada FB 300 (R$)</label>
-        <input type="number" id="rec-enxFb300" step="0.01" min="0" placeholder="0,00">
+        <input type="text" inputmode="decimal" id="rec-enxFb300" placeholder="0,00">
       </div>
       <div class="field">
         <label>Enxertada FB 300 (unidades)</label>
-        <input type="number" id="rec-qtdEnxFb300" step="1" min="0" placeholder="0">
+        <input type="text" inputmode="decimal" id="rec-qtdEnxFb300" placeholder="0">
       </div>
     </div>
     <div class="field-row">
       <div class="field">
         <label>Semente FB 200 (R$)</label>
-        <input type="number" id="rec-semFb200" step="0.01" min="0" placeholder="0,00">
+        <input type="text" inputmode="decimal" id="rec-semFb200" placeholder="0,00">
       </div>
       <div class="field">
         <label>Semente FB 200 (kg)</label>
-        <input type="number" id="rec-kgSemFb200" step="0.0001" min="0" placeholder="0">
+        <input type="text" inputmode="decimal" id="rec-kgSemFb200" placeholder="0">
       </div>
     </div>
     <div class="field-row">
       <div class="field">
         <label>Semente FB 300 (R$)</label>
-        <input type="number" id="rec-semFb300" step="0.01" min="0" placeholder="0,00">
+        <input type="text" inputmode="decimal" id="rec-semFb300" placeholder="0,00">
       </div>
       <div class="field">
         <label>Semente FB 300 (kg)</label>
-        <input type="number" id="rec-kgSemFb300" step="0.0001" min="0" placeholder="0">
+        <input type="text" inputmode="decimal" id="rec-kgSemFb300" placeholder="0">
       </div>
     </div>
 
@@ -1985,6 +2065,8 @@ body{
       <label>Observações</label>
       <textarea id="rec-obs" rows="2" placeholder="Ex: mês com feira, promoção de muda enxertada..."></textarea>
     </div>
+
+    </details>
 
     <div class="modal-actions">
       <button class="btn-secondary" id="rec-btn-cancel">Cancelar</button>
@@ -2384,7 +2466,7 @@ function empresaClass(empresa){
 
 function buildCard(d, colIdx){
   const card = document.createElement('div');
-  card.className = `card p-${d.prioridade}`;
+  card.className = `card p-${d.prioridade} ${empresaClass(d.empresa)}`;
   card.draggable = true;
   card.dataset.id = d.id;
 
@@ -3656,6 +3738,22 @@ function labelMes(mes){
   return nome.charAt(0).toUpperCase() + nome.slice(1) + '/' + ano;
 }
 
+// número escrito à mão: aceita 42.709,45, 42709,45, 42709.45 e R$ 42.709,45
+function numeroDigitado(txt){
+  if(txt === null || txt === undefined) return 0;
+  let t = String(txt).replace(/[^\d.,-]/g,'');
+  if(!t) return 0;
+  if(t.indexOf(',') >= 0) t = t.replace(/\./g,'').replace(',','.');
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g,'');
+  const n = parseFloat(t);
+  return isNaN(n) ? 0 : n;
+}
+
+function escreveNumero(n, casas){
+  if(!n) return '';
+  return Number(n).toLocaleString('pt-BR', {minimumFractionDigits: casas === undefined ? 2 : casas, maximumFractionDigits: casas === undefined ? 2 : casas});
+}
+
 // quantidade: o relatorio usa ponto como decimal (0.640875 KG) e nao usa separador de milhar
 function numeroQtd(txt){
   if(txt === null || txt === undefined) return 0;
@@ -4158,6 +4256,63 @@ function lerRelatorioERP(texto){
   return out;
 }
 
+// empresa vem do cabeçalho do relatório, canal vem do nome do arquivo
+function empresaDoRelatorio(texto){
+  const m = String(texto || '').match(/Empresa:\s*([^\n\r]+)/i);
+  const nome = m ? m[1].toUpperCase() : '';
+  if(/NOVO\s*CICLO/.test(nome)) return 'Novo Ciclo';
+  if(/L[OÓ]TUS|LOTUS/.test(nome)) return 'Lotus';
+  if(/FLORA\s*BRASIL/.test(nome)) return 'Flora Brasil';
+  return '';
+}
+
+function canalDoArquivo(nome){
+  const n = String(nome || '').toUpperCase();
+  if(/WEB|ONLINE|ECOMMERCE|E-COMMERCE/.test(n)) return 'Web';
+  if(/F[IÍ]SIC|BALC[AÃ]O|LOJA|PRESENCIAL/.test(n)) return 'Físico';
+  return '';
+}
+
+function registroDaLeitura(lido, empresa, canal){
+  const d = {
+    mes: lido.mes,
+    empresa: empresa || 'Flora Brasil',
+    canal: canal || 'Web',
+    faturamento: lido.faturamento || 0,
+    notas: lido.notas || 0,
+    ticketMedio: lido.ticket || (lido.notas ? lido.faturamento / lido.notas : 0),
+    maracuja: lido.centros.maracuja || 0,
+    diversas: lido.centros.diversas || 0,
+    sementes: lido.centros.sementes || 0,
+    revenda: lido.centros.revenda || 0,
+    oleo: lido.centros.oleo || 0,
+    obs: ''
+  };
+  CAMPOS_CULTIVAR.forEach(c=>{
+    d[c.valor] = (lido.itens || {})[c.valor] || 0;
+    d[c.qtd] = (lido.itens || {})[c.qtd] || 0;
+  });
+  return d;
+}
+
+let lotePdf = [];
+
+function renderLote(){
+  const el = document.getElementById('rec-lote');
+  if(!el) return;
+  if(!lotePdf.length){ el.innerHTML = ''; return; }
+  el.innerHTML = lotePdf.map(item=>{
+    const r = item.registro;
+    const det = item.erro
+      ? item.erro
+      : `${r.empresa} · ${r.canal} · ${formatBRL(r.faturamento)} · ${r.notas} nota${r.notas===1?'':'s'}${item.substitui ? ' · substitui o que já está lançado' : ''}`;
+    return `<div class="rec-lote-item ${item.classe}">
+      <span class="rec-lote-mes">${escapeHtml(item.erro ? item.arquivo : labelMes(r.mes))}</span>
+      <span class="rec-lote-det">${escapeHtml(det)}</span>
+    </div>`;
+  }).join('');
+}
+
 function openRecModal(id){
   const r = id ? receitas.find(x=>x.id===id) : null;
   document.getElementById('modal-title-rec').textContent = r ? 'Editar receita do mês' : 'Nova receita do mês';
@@ -4165,20 +4320,23 @@ function openRecModal(id){
   document.getElementById('rec-colar').value = '';
   document.getElementById('rec-pdf').value = '';
   document.getElementById('rec-colar-status').textContent = '';
+  lotePdf = [];
+  renderLote();
+  document.getElementById('rec-conferir').open = !!r;
   document.getElementById('rec-mes').value = r ? r.mes : new Date().toISOString().slice(0,7);
   document.getElementById('rec-empresa').value = r ? r.empresa : 'Flora Brasil';
   document.getElementById('rec-canal').value = r ? r.canal : 'Web';
-  document.getElementById('rec-faturamento').value = r ? r.faturamento : '';
-  document.getElementById('rec-notas').value = r ? r.notas : '';
-  document.getElementById('rec-ticket').value = r ? r.ticketMedio : '';
-  document.getElementById('rec-maracuja').value = r ? r.maracuja : '';
-  document.getElementById('rec-diversas').value = r ? r.diversas : '';
-  document.getElementById('rec-sementes').value = r ? r.sementes : '';
-  document.getElementById('rec-revenda').value = r ? r.revenda : '';
-  document.getElementById('rec-oleo').value = r ? r.oleo : '';
+  document.getElementById('rec-faturamento').value = r ? escreveNumero(r.faturamento) : '';
+  document.getElementById('rec-notas').value = r ? escreveNumero(r.notas, 0) : '';
+  document.getElementById('rec-ticket').value = r ? escreveNumero(r.ticketMedio) : '';
+  document.getElementById('rec-maracuja').value = r ? escreveNumero(r.maracuja) : '';
+  document.getElementById('rec-diversas').value = r ? escreveNumero(r.diversas) : '';
+  document.getElementById('rec-sementes').value = r ? escreveNumero(r.sementes) : '';
+  document.getElementById('rec-revenda').value = r ? escreveNumero(r.revenda) : '';
+  document.getElementById('rec-oleo').value = r ? escreveNumero(r.oleo) : '';
   CAMPOS_CULTIVAR.forEach(c=>{
-    document.getElementById('rec-'+c.valor).value = r ? (r[c.valor] || '') : '';
-    document.getElementById('rec-'+c.qtd).value = r ? (r[c.qtd] || '') : '';
+    document.getElementById('rec-'+c.valor).value = r ? escreveNumero(r[c.valor]) : '';
+    document.getElementById('rec-'+c.qtd).value = r ? escreveNumero(r[c.qtd], c.unidade === 'kg' ? 6 : 0) : '';
   });
   document.getElementById('rec-obs').value = r ? r.obs : '';
   document.getElementById('overlay-rec').classList.add('show');
@@ -4220,19 +4378,28 @@ async function textoDoPdf(file){
   const linhas = [];
   for(let p = 1; p <= pdf.numPages; p++){
     const page = await pdf.getPage(p);
+    const viewport = page.getViewport({scale: 1});
     const tc = await page.getTextContent();
-    const porY = new Map();
+    const itens = [];
     tc.items.forEach(it=>{
       if(!it.str || !it.str.trim()) return;
-      const x = it.transform[4];
-      const y = Math.round(it.transform[5]);
-      let chave = null;
-      for(const k of porY.keys()){ if(Math.abs(k - y) <= 2){ chave = k; break; } }
-      if(chave === null){ chave = y; porY.set(chave, []); }
-      porY.get(chave).push({x: x, s: it.str});
+      // leva o texto para as coordenadas da página, já com rotação e escala aplicadas
+      const m = lib.Util.transform(viewport.transform, it.transform);
+      itens.push({x: m[4], y: m[5], s: it.str});
     });
-    Array.from(porY.keys()).sort((a,b)=> b - a).forEach(y=>{
-      const linha = porY.get(y).sort((a,b)=> a.x - b.x).map(o=>o.s).join(' ').replace(/\s+/g,' ').trim();
+    itens.sort((a,b)=> (a.y - b.y) || (a.x - b.x));
+    let atual = null;
+    const daPagina = [];
+    itens.forEach(it=>{
+      if(atual && Math.abs(it.y - atual.y) <= 3){
+        atual.partes.push(it);
+      } else {
+        atual = {y: it.y, partes: [it]};
+        daPagina.push(atual);
+      }
+    });
+    daPagina.forEach(l=>{
+      const linha = l.partes.sort((a,b)=> a.x - b.x).map(o=>o.s).join(' ').replace(/\s+/g,' ').trim();
       if(linha) linhas.push(linha);
     });
   }
@@ -4252,17 +4419,15 @@ function aplicarLeituraERP(texto, origem){
   }
 
   if(lido.mes) document.getElementById('rec-mes').value = lido.mes;
-  if(lido.faturamento) document.getElementById('rec-faturamento').value = lido.faturamento.toFixed(2);
-  if(lido.notas) document.getElementById('rec-notas').value = lido.notas;
-  if(lido.ticket) document.getElementById('rec-ticket').value = lido.ticket.toFixed(2);
+  if(lido.faturamento) document.getElementById('rec-faturamento').value = escreveNumero(lido.faturamento);
+  if(lido.notas) document.getElementById('rec-notas').value = escreveNumero(lido.notas, 0);
+  if(lido.ticket) document.getElementById('rec-ticket').value = escreveNumero(lido.ticket);
   ['maracuja','diversas','sementes','revenda','oleo'].forEach(k=>{
-    document.getElementById('rec-'+k).value = lido.centros[k] ? lido.centros[k].toFixed(2) : '';
+    document.getElementById('rec-'+k).value = escreveNumero(lido.centros[k]);
   });
   CAMPOS_CULTIVAR.forEach(c=>{
-    const v = (lido.itens || {})[c.valor];
-    const q = (lido.itens || {})[c.qtd];
-    document.getElementById('rec-'+c.valor).value = v ? v.toFixed(2) : '';
-    document.getElementById('rec-'+c.qtd).value = q ? (c.unidade === 'kg' ? q.toFixed(4) : Math.round(q)) : '';
+    document.getElementById('rec-'+c.valor).value = escreveNumero((lido.itens || {})[c.valor]);
+    document.getElementById('rec-'+c.qtd).value = escreveNumero((lido.itens || {})[c.qtd], c.unidade === 'kg' ? 6 : 0);
   });
 
   // conferencias: o painel avisa quando os numeros nao fecham entre si
@@ -4291,19 +4456,83 @@ function aplicarLeituraERP(texto, origem){
 }
 
 document.getElementById('rec-pdf').addEventListener('change', async e=>{
-  const file = e.target.files && e.target.files[0];
-  if(!file) return;
+  const files = Array.from(e.target.files || []);
+  if(!files.length) return;
   const statusEl = document.getElementById('rec-colar-status');
-  statusEl.style.color = 'var(--mist)';
-  statusEl.textContent = 'Lendo o PDF...';
-  try{
-    const texto = await textoDoPdf(file);
-    aplicarLeituraERP(texto, 'pdf');
-  }catch(err){
-    console.error(err);
-    statusEl.style.color = 'var(--ember)';
-    statusEl.textContent = 'Não consegui ler esse PDF (' + (err.message || 'erro') + '). Cole o texto do relatório no campo abaixo.';
+  const btnSalvar = document.getElementById('rec-btn-save');
+  lotePdf = [];
+  renderLote();
+
+  btnSalvar.disabled = true;
+  for(let i = 0; i < files.length; i++){
+    const file = files[i];
+    statusEl.style.color = 'var(--mist)';
+    statusEl.textContent = `Lendo ${i+1} de ${files.length}: ${file.name}`;
+    try{
+      const texto = await textoDoPdf(file);
+      const lido = lerRelatorioERP(texto);
+      if(!lido.mes || !lido.faturamento){
+        lotePdf.push({arquivo:file.name, erro:'não reconheci o mês ou o faturamento neste arquivo', classe:'erro', registro:{}});
+      } else {
+        const reg = registroDaLeitura(lido, empresaDoRelatorio(texto), canalDoArquivo(file.name));
+        const repetido = lotePdf.find(x=> !x.erro && x.registro.mes===reg.mes && x.registro.empresa===reg.empresa && x.registro.canal===reg.canal);
+        if(repetido){
+          lotePdf.push({arquivo:file.name, erro:'mês repetido entre os arquivos enviados, deixei de fora', classe:'aviso', registro:{}});
+          renderLote();
+          continue;
+        }
+        const jaTem = receitas.find(x=> x.mes===reg.mes && x.empresa===reg.empresa && x.canal===reg.canal);
+        const somaCentros = ['maracuja','diversas','sementes','revenda','oleo'].reduce((s,k)=> s + (reg[k]||0), 0);
+        const bate = !somaCentros || Math.abs(somaCentros - reg.faturamento) <= Math.max(1, reg.faturamento*0.01);
+        lotePdf.push({
+          arquivo:file.name, registro:reg, substitui: !!jaTem, idExistente: jaTem ? jaTem.id : null,
+          classe: bate ? 'ok' : 'aviso',
+          erro: bate ? '' : ''
+        });
+      }
+    }catch(err){
+      console.error(err);
+      lotePdf.push({arquivo:file.name, erro:'não consegui abrir este PDF (' + (err.message || 'erro') + ')', classe:'erro', registro:{}});
+    }
+    renderLote();
   }
+  btnSalvar.disabled = false;
+
+  const bons = lotePdf.filter(x=>!x.erro);
+  const ruins = lotePdf.filter(x=>x.erro);
+
+  // um arquivo só: preenche os campos, para ela conferir se quiser
+  if(files.length === 1 && bons.length === 1){
+    const reg = bons[0].registro;
+    lotePdf = [];
+    renderLote();
+    document.getElementById('rec-mes').value = reg.mes;
+    document.getElementById('rec-empresa').value = reg.empresa;
+    document.getElementById('rec-canal').value = reg.canal;
+    document.getElementById('rec-faturamento').value = escreveNumero(reg.faturamento);
+    document.getElementById('rec-notas').value = escreveNumero(reg.notas, 0);
+    document.getElementById('rec-ticket').value = escreveNumero(reg.ticketMedio);
+    ['maracuja','diversas','sementes','revenda','oleo'].forEach(k=>{
+      document.getElementById('rec-'+k).value = escreveNumero(reg[k]);
+    });
+    CAMPOS_CULTIVAR.forEach(c=>{
+      document.getElementById('rec-'+c.valor).value = escreveNumero(reg[c.valor]);
+      document.getElementById('rec-'+c.qtd).value = escreveNumero(reg[c.qtd], c.unidade === 'kg' ? 6 : 0);
+    });
+    statusEl.style.color = 'var(--teal)';
+    statusEl.textContent = `Li ${labelMes(reg.mes)}, ${reg.empresa}, canal ${reg.canal}. É só clicar em Salvar.`;
+    return;
+  }
+
+  if(!bons.length){
+    statusEl.style.color = 'var(--danger)';
+    statusEl.textContent = 'Não consegui ler nenhum dos arquivos. Confira se são os relatórios de faturamento do ERP.';
+    return;
+  }
+  statusEl.style.color = ruins.length ? 'var(--amber)' : 'var(--teal)';
+  statusEl.textContent = ruins.length
+    ? `Li ${bons.length} de ${files.length} arquivos. Clique em Salvar para lançar os que deram certo.`
+    : `Li os ${bons.length} meses. É só clicar em Salvar.`;
 });
 
 document.getElementById('rec-btn-ler').addEventListener('click', ()=>{
@@ -4311,33 +4540,60 @@ document.getElementById('rec-btn-ler').addEventListener('click', ()=>{
 });
 
 document.getElementById('rec-btn-save').addEventListener('click', async ()=>{
+  // lote de PDFs: salva todos os meses de uma vez
+  if(lotePdf.length){
+    const bons = lotePdf.filter(x=>!x.erro);
+    if(!bons.length){ alert('Nenhum dos arquivos pôde ser lido.'); return; }
+    const substituidos = bons.filter(x=>x.substitui).length;
+    if(substituidos && !confirm(`${substituidos} ${substituidos===1?'mês já estava lançado e será substituído':'meses já estavam lançados e serão substituídos'}. Pode seguir?`)) return;
+    bons.forEach(item=>{
+      if(item.idExistente){
+        const alvo = receitas.find(r=>r.id===item.idExistente);
+        if(alvo) Object.assign(alvo, item.registro);
+      } else {
+        receitas.push({id: uid(), ...item.registro});
+      }
+    });
+    const quantos = bons.length;
+    lotePdf = [];
+    closeRecModal();
+    renderReceita();
+    await saveReceita();
+    alert(`${quantos} ${quantos===1?'mês lançado':'meses lançados'} a partir dos PDFs.`);
+    return;
+  }
+
   const id = document.getElementById('rec-edit-id').value;
   const mes = document.getElementById('rec-mes').value;
   const empresa = document.getElementById('rec-empresa').value;
   const canal = document.getElementById('rec-canal').value;
-  const faturamento = Number(document.getElementById('rec-faturamento').value) || 0;
-  const notas = Number(document.getElementById('rec-notas').value) || 0;
-  let ticketMedio = Number(document.getElementById('rec-ticket').value) || 0;
+  const faturamento = numeroDigitado(document.getElementById('rec-faturamento').value);
+  const notas = numeroDigitado(document.getElementById('rec-notas').value);
+  let ticketMedio = numeroDigitado(document.getElementById('rec-ticket').value);
   if(!ticketMedio && notas) ticketMedio = faturamento / notas;
 
-  if(!mes){ alert('Escolha o mês de referência.'); return; }
-  if(!faturamento){ alert('Informe o faturamento do mês.'); return; }
+  if(!mes){ alert('Escolha o mês de referência, no campo "Mês de referência".'); return; }
+  if(!faturamento){
+    alert('Falta preencher o campo "Faturamento (R$)". Se você enviou o PDF, confira se ele foi lido: a mensagem verde ou amarela aparece logo abaixo do campo de envio.');
+    document.getElementById('rec-faturamento').focus();
+    return;
+  }
 
   const duplicada = receitas.find(r=> r.mes===mes && r.empresa===empresa && r.canal===canal && r.id!==id);
   if(duplicada && !confirm(`Já existe um lançamento de ${labelMes(mes)} para ${empresa} · ${canal}. Quer salvar assim mesmo?`)) return;
 
   const dados = {
     mes, empresa, canal, faturamento, notas, ticketMedio,
-    maracuja: Number(document.getElementById('rec-maracuja').value) || 0,
-    diversas: Number(document.getElementById('rec-diversas').value) || 0,
-    sementes: Number(document.getElementById('rec-sementes').value) || 0,
-    revenda: Number(document.getElementById('rec-revenda').value) || 0,
-    oleo: Number(document.getElementById('rec-oleo').value) || 0,
+    maracuja: numeroDigitado(document.getElementById('rec-maracuja').value),
+    diversas: numeroDigitado(document.getElementById('rec-diversas').value),
+    sementes: numeroDigitado(document.getElementById('rec-sementes').value),
+    revenda: numeroDigitado(document.getElementById('rec-revenda').value),
+    oleo: numeroDigitado(document.getElementById('rec-oleo').value),
     obs: document.getElementById('rec-obs').value.trim()
   };
   CAMPOS_CULTIVAR.forEach(c=>{
-    dados[c.valor] = Number(document.getElementById('rec-'+c.valor).value) || 0;
-    dados[c.qtd] = Number(document.getElementById('rec-'+c.qtd).value) || 0;
+    dados[c.valor] = numeroDigitado(document.getElementById('rec-'+c.valor).value);
+    dados[c.qtd] = numeroDigitado(document.getElementById('rec-'+c.qtd).value);
   });
 
   if(id){
