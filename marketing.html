@@ -1216,6 +1216,17 @@ body{
   .tab-btn{flex:1;padding:8px 10px;}
 }
 
+.grafico-bloco{margin:0 0 26px;}
+.grafico-wrap{
+  background:var(--ink-soft);border:1px solid var(--line);border-radius:12px;
+  padding:16px 18px 10px;margin-top:10px;
+}
+.grafico-wrap svg{width:100%;height:auto;display:block;}
+.grafico-legenda{
+  display:flex;gap:14px;flex-wrap:wrap;margin:2px 0 10px;font-size:11.5px;color:var(--mist);
+}
+.grafico-legenda span{display:flex;align-items:center;gap:5px;}
+.grafico-legenda i{width:9px;height:9px;border-radius:50%;display:inline-block;}
 .rec-lote{display:flex;flex-direction:column;gap:6px;margin-top:12px;}
 .rec-lote-item{
   display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;
@@ -1405,6 +1416,8 @@ body{
       </select>
     </div>
 
+    <div class="grafico-bloco" id="rec-grafico-receita"></div>
+    <div class="grafico-bloco" id="rec-grafico-cultivar"></div>
     <div class="saz-bloco" id="rec-sazonalidade"></div>
     <div class="saz-bloco" id="rec-variacao"></div>
 
@@ -3864,6 +3877,157 @@ function renderRecSummary(linhas){
 }
 
 
+/* ----- gráficos em SVG, sem biblioteca e sem linhas de grade ----- */
+const CORES_CULTIVAR = ['#1b7a4b','#2c7ad0','#e07b1f','#8a5cd0','#c0392b','#0f8a8a'];
+const MESES_CURTOS = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+
+function escalaBonita(maximo){
+  if(maximo <= 0) return 1;
+  const exp = Math.pow(10, Math.floor(Math.log10(maximo)));
+  const passos = [1, 2, 2.5, 5, 10];
+  for(const p of passos){
+    if(maximo <= p * exp) return p * exp;
+  }
+  return 10 * exp;
+}
+
+function rotuloCurto(n){
+  if(!n) return '0';
+  const abs = Math.abs(n);
+  if(abs >= 1000000) return (n/1000000).toLocaleString('pt-BR',{maximumFractionDigits:1}) + 'M';
+  if(abs >= 1000) return (n/1000).toLocaleString('pt-BR',{maximumFractionDigits:1}) + 'k';
+  return n.toLocaleString('pt-BR',{maximumFractionDigits:abs < 10 ? 2 : 0});
+}
+
+// barras verticais, rótulo em cima, mês embaixo, nada de eixo nem grade
+function graficoBarras(pontos, formatarTitulo){
+  if(!pontos.length) return '';
+  const L = 900, A = 240, topo = 34, base = 34, esq = 40, dir = 14;
+  const maximo = Math.max.apply(null, pontos.map(p=>p.valor)) || 1;
+  const alturaUtil = A - topo - base;
+  const faixa = (L - esq - dir) / 12;
+  const larguraBarra = Math.min(46, faixa * 0.62);
+
+  const vazios = MESES_CURTOS.map((m,i)=>
+    pontos.some(p=>p.indice===i) ? '' :
+    `<text x="${(esq + faixa*i + faixa/2).toFixed(1)}" y="${(A - 12).toFixed(1)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#c3bdae">${m}</text>`
+  ).join('');
+
+  const barras = pontos.map(p=>{
+    const centro = esq + faixa * p.indice + faixa/2;
+    const altura = maximo ? (p.valor / maximo) * alturaUtil : 0;
+    const y = topo + (alturaUtil - altura);
+    return `<g>
+      <title>${escapeHtml(formatarTitulo(p))}</title>
+      <rect x="${(centro - larguraBarra/2).toFixed(1)}" y="${y.toFixed(1)}" width="${larguraBarra.toFixed(1)}" height="${Math.max(altura,1).toFixed(1)}" rx="4" fill="#1b7a4b" opacity="0.88"></rect>
+      <text x="${centro.toFixed(1)}" y="${(y - 9).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#3d4a43">${escapeHtml(rotuloCurto(p.valor))}</text>
+      <text x="${centro.toFixed(1)}" y="${(A - 12).toFixed(1)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" fill="#6f6a5c">${escapeHtml(p.rotulo)}</text>
+    </g>`;
+  }).join('');
+
+  return `<svg viewBox="0 0 ${L} ${A}" role="img">${vazios}${barras}</svg>`;
+}
+
+// linhas, uma por cultivar, com furo nos meses não lançados
+function graficoLinhas(series, mesesComDado, formatarTitulo){
+  if(!series.length || !mesesComDado.length) return '';
+  const L = 900, A = 300, topo = 18, base = 34, esq = 54, dir = 14;
+  let maximo = 0;
+  series.forEach(s=> s.valores.forEach(v=>{ if(v !== null && v > maximo) maximo = v; }));
+  maximo = escalaBonita(maximo);
+  const alturaUtil = A - topo - base;
+  const larguraUtil = L - esq - dir;
+  const xDoMes = i => esq + (larguraUtil / 11) * i;
+  const yDoValor = v => topo + alturaUtil - (maximo ? (v / maximo) * alturaUtil : 0);
+
+  // três marcas de valor na lateral, sem linha de grade
+  const marcas = [0, 0.5, 1].map(f=>{
+    const v = maximo * f;
+    return `<text x="${esq - 10}" y="${(yDoValor(v) + 4).toFixed(1)}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="11" fill="#9a9483">${escapeHtml(rotuloCurto(v))}</text>`;
+  }).join('');
+
+  const rotulosMes = MESES_CURTOS.map((m,i)=>
+    `<text x="${xDoMes(i).toFixed(1)}" y="${(A - 12).toFixed(1)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="${mesesComDado.indexOf(i) >= 0 ? '#6f6a5c' : '#c3bdae'}">${m}</text>`
+  ).join('');
+
+  const linhas = series.map((s, idx)=>{
+    const cor = CORES_CULTIVAR[idx % CORES_CULTIVAR.length];
+    let caminho = '', aberto = false;
+    s.valores.forEach((v,i)=>{
+      if(v === null){ aberto = false; return; }
+      const x = xDoMes(i).toFixed(1), y = yDoValor(v).toFixed(1);
+      caminho += (aberto ? ' L' : ' M') + x + ' ' + y;
+      aberto = true;
+    });
+    const pontos = s.valores.map((v,i)=>{
+      if(v === null) return '';
+      return `<g><title>${escapeHtml(formatarTitulo(s, i, v))}</title><circle cx="${xDoMes(i).toFixed(1)}" cy="${yDoValor(v).toFixed(1)}" r="4" fill="${cor}"></circle></g>`;
+    }).join('');
+    return `<path d="${caminho.trim()}" fill="none" stroke="${cor}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path>${pontos}`;
+  }).join('');
+
+  return `<svg viewBox="0 0 ${L} ${A}" role="img">${marcas}${rotulosMes}${linhas}</svg>`;
+}
+
+function renderGraficoReceita(linhas){
+  const el = document.getElementById('rec-grafico-receita');
+  if(!el) return;
+  const ano = anoDaSazonalidade(linhas);
+  const doAno = linhas.filter(l=> l.mes.slice(0,4) === ano).slice().sort((a,b)=> a.mes.localeCompare(b.mes));
+  if(doAno.length < 2){ el.innerHTML = ''; return; }
+
+  const pontos = doAno.map(l=>({
+    valor: l.faturamento,
+    indice: parseInt(l.mes.slice(5,7),10) - 1,
+    rotulo: MESES_CURTOS[parseInt(l.mes.slice(5,7),10) - 1],
+    midia: l.midia
+  }));
+
+  el.innerHTML = `
+    <div class="saz-head">
+      <h3>Receita mês a mês em ${escapeHtml(ano)}</h3>
+      <span class="saz-sub">passe o mouse para ver o valor cheio</span>
+    </div>
+    <div class="grafico-wrap">${graficoBarras(pontos, p=> `${p.rotulo}: ${formatBRL(p.valor)}${p.midia ? ' · mídia ' + formatBRL(p.midia) : ''}`)}</div>`;
+}
+
+function renderGraficoCultivar(linhas){
+  const el = document.getElementById('rec-grafico-cultivar');
+  if(!el) return;
+  const medida = medidaAtual();
+  const ano = anoDaSazonalidade(linhas);
+  const doAno = linhas.filter(l=> l.mes.slice(0,4) === ano);
+  if(doAno.length < 2){ el.innerHTML = ''; return; }
+
+  const mesesComDado = Array.from(new Set(doAno.map(l=> parseInt(l.mes.slice(5,7),10) - 1))).sort((a,b)=>a-b);
+  const temAlgo = doAno.some(l=> CAMPOS_CULTIVAR.some(c=> valorCategoria(l, c, medida) > 0));
+  if(!temAlgo){ el.innerHTML = ''; return; }
+
+  const series = CAMPOS_CULTIVAR.map(c=>{
+    const valores = new Array(12).fill(null);
+    doAno.forEach(l=>{
+      const i = parseInt(l.mes.slice(5,7),10) - 1;
+      if(i < 0 || i > 11) return;
+      valores[i] = (valores[i] || 0) + valorCategoria(l, c, medida);
+    });
+    return {cat: c, label: c.label, valores: valores};
+  });
+
+  const legenda = series.map((s,i)=>
+    `<span><i style="background:${CORES_CULTIVAR[i % CORES_CULTIVAR.length]};"></i>${escapeHtml(s.label)}</span>`
+  ).join('');
+
+  el.innerHTML = `
+    <div class="saz-head">
+      <h3>Sazonalidade por cultivar</h3>
+      <span class="saz-sub">${medida === 'valor' ? 'em R$' : 'em quantidade vendida'}, ${escapeHtml(ano)}</span>
+    </div>
+    <div class="grafico-wrap">
+      <div class="grafico-legenda">${legenda}</div>
+      ${graficoLinhas(series, mesesComDado, (s,i,v)=> `${s.label} em ${MESES_CURTOS[i]}: ${formataMedidaCheia(v, s.cat, medida)}`)}
+    </div>`;
+}
+
 /* ----- sazonalidade por cultivar e variacao mes a mes ----- */
 function medidaAtual(){
   const el = document.getElementById('rc-medida');
@@ -4020,7 +4184,7 @@ function renderVariacao(linhas){
       <h3>O que mais cresceu de um mês para o outro</h3>
       <span class="saz-sub">${medida === 'valor' ? 'variação em R$' : 'variação em quantidade'}, comparando meses lançados em sequência</span>
     </div>
-    <div class="var-lista">${itens.reverse().join('')}</div>`;
+    <div class="var-lista">${itens.join('')}</div>`;
 }
 
 function renderReceita(){
@@ -4045,7 +4209,7 @@ function renderReceita(){
     if(fEmpresa && r.empresa !== fEmpresa) return false;
     if(fCanal && r.canal !== fCanal) return false;
     return true;
-  }).sort((a,b)=> b.mes.localeCompare(a.mes));
+  }).sort((a,b)=> a.mes.localeCompare(b.mes));
 
   const linhas = filtradas.map(r=>{
     const midia = midiaDoMes(r.mes, r.empresa);
@@ -4060,6 +4224,8 @@ function renderReceita(){
   });
 
   renderRecSummary(linhas);
+  renderGraficoReceita(linhas);
+  renderGraficoCultivar(linhas);
   renderSazonalidade(linhas);
   renderVariacao(linhas);
   document.getElementById('rec-nota').innerHTML = 'A coluna de mídia vem sozinha do Financeiro: soma os pagamentos pagos do tipo Mídia no mesmo mês e na mesma empresa. A receita é a do canal inteiro, não só a venda que veio de anúncio, então leia a coluna de retorno como um indicador de eficiência, não como atribuição de campanha.';
