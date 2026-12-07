@@ -14,20 +14,30 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
 :root{
-  --ink:#16221c;
-  --ink-soft:#1d2c24;
-  --ink-softer:#25392f;
-  --paper:#f5f1e2;
-  --paper-dim:#e9e0c9;
-  --ember:#c1562e;
-  --amber:#d9a441;
-  --teal:#2f9c76;
-  --mist:#93a596;
-  --mist-dim:#6b7d6c;
-  --line:rgba(245,241,226,0.12);
-  --text-on-paper:#1c2418;
-  --text-muted-on-paper:#6b6355;
-  --lotus:#b85c9e;
+  /* superfícies, em creme quente */
+  --ink:#f2eee2;
+  --ink-soft:#fffdf6;
+  --ink-softer:#ebe6d7;
+  --surface-2:#e9e4d5;
+  /* texto */
+  --paper:#1f2620;
+  --paper-dim:#454c43;
+  --mist:#6f6a5c;
+  --mist-dim:#9a9483;
+  --text-on-paper:#1f2620;
+  --text-muted-on-paper:#5f5b4d;
+  /* ação e estado */
+  --ember:#1b7a4b;
+  --ember-dark:#15623c;
+  --amber:#a8741a;
+  --teal:#1b7a4b;
+  --danger:#c6362c;
+  --line:rgba(62,53,33,0.14);
+  --line-forte:rgba(62,53,33,0.22);
+  /* marcas */
+  --viveiro:#2f7d3f;
+  --novociclo:#e07b1f;
+  --lotus:#c0392b;
 }
 *{box-sizing:border-box;}
 body{
@@ -807,6 +817,404 @@ body{
   padding:14px 0;
 }
 
+
+/* ---------- Receita: sazonalidade ---------- */
+.saz-bloco{margin:0 0 26px;}
+.saz-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px;}
+.saz-head h3{
+  font-family:'IBM Plex Mono',monospace;font-size:12px;text-transform:uppercase;
+  letter-spacing:0.6px;color:var(--amber);margin:0;
+}
+.saz-head .saz-sub{font-size:11.5px;color:var(--mist-dim);}
+.saz-table{width:100%;border-collapse:separate;border-spacing:3px;font-size:11.5px;margin-top:10px;}
+.saz-table th{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;
+  letter-spacing:0.4px;color:var(--mist);font-weight:600;padding:2px 4px;text-align:center;
+}
+.saz-table th.saz-cat{text-align:left;width:170px;}
+.saz-table td{
+  text-align:center;padding:7px 4px;border-radius:4px;color:var(--paper);
+  font-family:'IBM Plex Mono',monospace;font-size:11px;white-space:nowrap;
+}
+.saz-table td.saz-cat{
+  text-align:left;background:none;color:var(--paper);font-family:'Inter',sans-serif;
+  font-size:12.5px;padding-left:0;
+}
+.saz-table td.saz-pico{background:none;color:var(--amber);font-size:11.5px;text-align:left;padding-left:10px;}
+.saz-table td.saz-vazio{background:rgba(245,241,226,0.04);color:var(--mist-dim);}
+.saz-table tr.saz-destaque td.saz-cat{color:var(--amber);font-weight:600;}
+.saz-legenda{font-size:11px;color:var(--mist-dim);margin-top:8px;line-height:1.5;}
+.var-lista{display:flex;flex-direction:column;gap:6px;margin-top:10px;}
+.var-linha{
+  display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;
+  background:var(--ink-soft);border-radius:5px;padding:9px 12px;font-size:12.5px;
+}
+.var-mes{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mist);min-width:120px;text-transform:uppercase;letter-spacing:0.4px;}
+.var-alta{color:var(--teal);}
+.var-queda{color:var(--ember);}
+.var-neutro{color:var(--mist-dim);}
+.var-linha b{font-weight:600;}
+
+/* ---------- Receita (vendas) ---------- */
+.rec-table{width:100%;border-collapse:collapse;font-size:13px;}
+.rec-table th{
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;
+  letter-spacing:0.5px;color:var(--mist);text-align:right;padding:8px 10px;
+  border-bottom:1px solid var(--line);font-weight:600;white-space:nowrap;
+}
+.rec-table th:first-child{text-align:left;}
+.rec-table td{
+  padding:10px;border-bottom:1px solid var(--line);color:var(--paper);
+  text-align:right;font-family:'IBM Plex Mono',monospace;white-space:nowrap;
+}
+.rec-table td:first-child{text-align:left;font-family:'Inter',sans-serif;}
+.rec-table tbody tr:hover td{background:var(--ink-soft);}
+.rec-table tfoot td{font-weight:700;border-top:1px solid var(--line);border-bottom:none;}
+.rec-acoes{display:flex;gap:10px;justify-content:flex-end;}
+.rec-acoes button{background:none;border:none;color:var(--mist);cursor:pointer;font-size:11.5px;padding:0;font-family:'Inter',sans-serif;}
+.rec-acoes button:hover{color:var(--ember);}
+.rec-forte{color:var(--teal);}
+.rec-fraco{color:var(--ember);}
+.rec-nota{font-size:11.5px;color:var(--mist-dim);margin:-14px 0 18px;line-height:1.5;}
+.rec-wrap{overflow-x:auto;}
+.rec-colar-box{
+  background:var(--ink-soft);border:1px solid var(--line);border-radius:6px;
+  padding:14px;margin-bottom:18px;
+}
+.rec-colar-box h4{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;
+  letter-spacing:0.5px;color:var(--amber);margin:0 0 6px;
+}
+.rec-colar-box p{font-size:12px;color:var(--mist);margin:0 0 10px;line-height:1.5;}
+.rec-colar-box textarea{
+  width:100%;min-height:90px;padding:10px;border-radius:4px;
+  border:1px solid rgba(28,36,48,0.25);background:#fff;color:var(--text-on-paper);
+  font-family:'IBM Plex Mono',monospace;font-size:11.5px;outline:none;resize:vertical;
+}
+.rec-colar-status{font-size:11.5px;color:var(--teal);margin-top:8px;min-height:14px;line-height:1.5;}
+.rec-colar-ou{
+  font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--mist-dim);
+  font-family:'IBM Plex Mono',monospace;margin:10px 0 6px;
+}
+
+/* ============================================================
+   TEMA CLARO
+   Fundo claro, superfícies brancas, uma cor de ação só.
+   Este bloco vem por último de propósito: ele manda nas regras acima.
+   ============================================================ */
+body{
+  background:var(--ink);
+  color:var(--paper);
+  -webkit-font-smoothing:antialiased;
+  font-feature-settings:'cv11','ss01';
+}
+.wrap{max-width:1240px;padding:28px 24px 72px;}
+
+/* Cabeçalho */
+.masthead{
+  border-bottom:1px solid var(--line);
+  border-image:none;
+  padding-bottom:18px;
+  margin-bottom:22px;
+  align-items:center;
+}
+.masthead h1{
+  font-family:'Inter',sans-serif;
+  font-style:normal;
+  font-weight:650;
+  font-size:28px;
+  letter-spacing:-0.6px;
+  color:var(--paper);
+}
+.masthead .sub{
+  font-family:'Inter',sans-serif;
+  font-size:13.5px;
+  letter-spacing:0;
+  color:var(--mist);
+  margin-top:5px;
+}
+
+/* Botão principal */
+.btn-add{
+  background:var(--ember);
+  border-radius:9px;
+  padding:11px 18px;
+  font-size:13.5px;
+  font-weight:600;
+  box-shadow:0 1px 2px rgba(62,53,33,0.10);
+}
+.btn-add:hover{background:var(--ember-dark);transform:none;box-shadow:0 2px 6px rgba(62,53,33,0.14);}
+
+/* Abas como segmentos */
+.tabs{
+  display:inline-flex;
+  gap:3px;
+  border-bottom:none;
+  background:var(--surface-2);
+  padding:4px;
+  border-radius:11px;
+  margin-bottom:24px;
+}
+.tab-btn{
+  text-transform:none;
+  letter-spacing:0;
+  font-size:13.5px;
+  font-weight:550;
+  padding:8px 18px;
+  border-radius:8px;
+  border-bottom:none;
+  color:var(--mist);
+  transition:background .12s ease, color .12s ease;
+}
+.tab-btn.active{
+  background:var(--ink-soft);
+  color:var(--paper);
+  border-bottom-color:transparent;
+  box-shadow:0 1px 2px rgba(62,53,33,0.10);
+}
+.tab-btn:hover{color:var(--paper);}
+
+/* Filtros */
+.filters{gap:9px;margin-bottom:22px;}
+.filters select, .filters input{
+  background:var(--ink-soft);
+  border:1px solid var(--line-forte);
+  color:var(--paper);
+  border-radius:9px;
+  padding:10px 12px;
+  font-size:13.5px;
+}
+.filters select:focus, .filters input:focus{
+  border-color:var(--ember);
+  box-shadow:0 0 0 3px rgba(27,122,75,0.12);
+}
+
+/* Colunas do kanban */
+.board{gap:16px;}
+.column{
+  background:var(--ink-soft);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:16px;
+}
+.column.drag-over{outline:2px dashed var(--ember);outline-offset:-2px;}
+.column-head{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px;}
+.column-head h2{
+  font-family:'Inter',sans-serif;
+  font-weight:600;
+  font-size:13.5px;
+  text-transform:none;
+  letter-spacing:-0.1px;
+  color:var(--paper);
+}
+.count-badge{
+  font-family:'Inter',sans-serif;
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--mist);
+  background:var(--surface-2);
+  border-radius:999px;
+  padding:3px 9px;
+}
+.empty-col{
+  font-family:'Inter',sans-serif;
+  font-size:12.5px;
+  color:var(--mist-dim);
+  border:1px dashed var(--line-forte);
+  border-radius:10px;
+  padding:26px 8px;
+}
+.group-head{
+  font-family:'Inter',sans-serif;
+  font-size:12px;
+  text-transform:none;
+  letter-spacing:0;
+  font-weight:600;
+  color:var(--mist);
+}
+.group-head-toggle{border-radius:7px;}
+.group-head-toggle:hover{background:var(--surface-2);}
+.group-head-selecionado{
+  background:rgba(168,116,26,0.10);
+  border-left:2px solid var(--amber);
+}
+
+/* Cartões */
+.card{
+  background:var(--ink-soft);
+  color:var(--text-on-paper);
+  border:1px solid var(--line);
+  border-left:3px solid var(--mist-dim);
+  border-radius:10px;
+  padding:14px;
+  box-shadow:0 1px 2px rgba(62,53,33,0.04);
+  transition:box-shadow .12s ease, border-color .12s ease;
+}
+.card:hover{box-shadow:0 3px 10px rgba(62,53,33,0.08);}
+.card.p-urgente{border-left-color:var(--danger);}
+.card.p-alta{border-left-color:#e08a1f;}
+.card.p-media{border-left-color:var(--amber);}
+.card.p-baixa{border-left-color:var(--ember);}
+.card-title{
+  font-family:'Inter',sans-serif;
+  font-weight:600;
+  font-size:14.5px;
+  letter-spacing:-0.1px;
+  line-height:1.35;
+  margin:2px 0 8px;
+}
+.card-meta{font-size:12px;color:var(--text-muted-on-paper);}
+.card-desc{font-size:12.5px;color:var(--text-muted-on-paper);}
+.card-actions{border-top:1px solid var(--line);}
+.tag{
+  background:var(--surface-2);
+  color:var(--mist);
+  border:1px solid var(--line);
+  font-family:'Inter',sans-serif;
+  font-weight:600;
+  font-size:10.5px;
+  border-radius:999px;
+  padding:3px 9px;
+  transform:none;
+  box-shadow:none;
+  top:-10px;
+}
+.move-btns button{
+  border:1px solid var(--line-forte);
+  border-radius:7px;
+  width:26px;height:26px;
+  color:var(--text-muted-on-paper);
+}
+.move-btns button:not(:disabled):hover{background:var(--surface-2);}
+.icon-btn:hover{color:var(--danger);}
+.due-late{color:var(--danger);}
+
+/* Cores das marcas */
+.emp-lotus .dot{background:var(--lotus);}
+.emp-flora .dot{background:var(--viveiro);}
+.emp-novociclo .dot{background:var(--novociclo);}
+
+/* Modal */
+.overlay{background:rgba(40,34,20,0.42);}
+.modal{
+  background:var(--ink-soft);
+  border-radius:16px;
+  padding:28px;
+  max-width:480px;
+  box-shadow:0 24px 64px rgba(62,53,33,0.20);
+}
+.modal h3{
+  font-family:'Inter',sans-serif;
+  font-style:normal;
+  font-weight:650;
+  font-size:19px;
+  letter-spacing:-0.3px;
+  margin:0 0 20px;
+}
+.field label{
+  font-family:'Inter',sans-serif;
+  text-transform:none;
+  letter-spacing:0;
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--text-muted-on-paper);
+}
+.field input, .field select, .field textarea{
+  border:1px solid var(--line-forte);
+  border-radius:9px;
+  padding:10px 12px;
+  font-size:13.5px;
+}
+.field input:focus, .field select:focus, .field textarea:focus{
+  border-color:var(--ember);
+  box-shadow:0 0 0 3px rgba(27,122,75,0.12);
+}
+.btn-primary{
+  background:var(--ember);
+  color:#fff;
+  border-radius:9px;
+  padding:10px 20px;
+}
+.btn-primary:hover{background:var(--ember-dark);}
+.btn-secondary{
+  background:var(--ink-soft);
+  border:1px solid var(--line-forte);
+  color:var(--paper);
+  border-radius:9px;
+  padding:10px 18px;
+}
+.btn-secondary:hover{background:var(--surface-2);}
+.loading-msg{
+  font-family:'Inter',sans-serif;
+  font-size:13.5px;
+  color:var(--mist);
+  line-height:1.6;
+}
+
+/* Resumos e cartões de número */
+.cat-chip{
+  background:var(--ink-soft);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:14px 16px;
+  min-width:160px;
+}
+.cat-chip .cat-label{
+  font-family:'Inter',sans-serif;
+  font-size:11.5px;
+  letter-spacing:0.2px;
+  color:var(--mist);
+  font-weight:600;
+}
+.cat-chip .cat-valor{font-size:17px;color:var(--paper);}
+.cat-chip-media{
+  background:var(--ink-soft);
+  border:1px solid var(--line);
+  border-left:3px solid var(--ember);
+  border-radius:12px;
+  padding:16px 18px;
+}
+.cat-chip-media .cat-label{
+  font-family:'Inter',sans-serif;
+  font-size:11.5px;
+  letter-spacing:0.2px;
+  color:var(--ember);
+  font-weight:600;
+}
+.cat-chip-media .cat-valor{font-size:22px;color:var(--paper);}
+.media-breakdown-row .plat-nome{color:var(--mist);}
+.media-breakdown-row .plat-valor{color:var(--paper);}
+.mes-selecionado-indicador{
+  background:rgba(168,116,26,0.10);
+  border:1px solid rgba(168,116,26,0.35);
+  border-radius:10px;
+}
+
+/* Resultados e comparativos */
+.res-card{background:var(--ink-soft);border:1px solid var(--line);border-radius:12px;}
+.comparativo-table{background:var(--ink-soft);border:1px solid var(--line);}
+.comparativo-table th{background:var(--surface-2);color:var(--mist);}
+.col-date-filter input[type="date"]{background:var(--ink-soft);color:var(--paper);border-radius:7px;}
+.col-date-filter button{border-radius:7px;}
+.col-date-filter button:hover{color:var(--paper);background:var(--surface-2);}
+
+/* Receita */
+.rec-table tbody tr:hover td{background:var(--surface-2);}
+.rec-table td{color:var(--paper);}
+.rec-colar-box{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;}
+.rec-colar-box textarea{border:1px solid var(--line-forte);border-radius:9px;}
+.saz-table td.saz-vazio{background:rgba(62,53,33,0.04);color:var(--mist-dim);}
+.saz-table td{color:var(--paper);}
+.var-linha{background:var(--ink-soft);border:1px solid var(--line);border-radius:10px;}
+.saz-head h3{color:var(--paper);}
+.saz-head .saz-sub{color:var(--mist);}
+
+@media (max-width:700px){
+  .wrap{padding:20px 16px 56px;}
+  .masthead h1{font-size:23px;}
+  .tabs{display:flex;width:100%;}
+  .tab-btn{flex:1;padding:8px 10px;}
+}
 </style>
 </head>
 <body>
@@ -822,6 +1230,7 @@ body{
   <div class="tabs">
     <button class="tab-btn active" data-tab="demandas" id="tab-demandas">Demandas</button>
     <button class="tab-btn" data-tab="financeiro" id="tab-financeiro">Financeiro</button>
+    <button class="tab-btn" data-tab="receita" id="tab-receita">Receita</button>
   </div>
 
   <div id="view-demandas">
@@ -895,6 +1304,40 @@ body{
 
     <div class="board board-fin" id="board-fin">
       <div class="loading-msg">Carregando pagamentos...</div>
+    </div>
+  </div>
+
+  <div id="view-receita" style="display:none;">
+    <div class="cat-summary" id="rec-summary"></div>
+    <div class="rec-nota" id="rec-nota"></div>
+
+    <div class="filters">
+      <select id="rc-ano">
+        <option value="">Todos os anos</option>
+      </select>
+      <select id="rc-empresa">
+        <option value="">Todas as empresas</option>
+        <option>Lotus</option>
+        <option>Flora Brasil</option>
+        <option>Novo Ciclo</option>
+      </select>
+      <select id="rc-canal">
+        <option value="">Todos os canais</option>
+        <option>Web</option>
+        <option>Físico</option>
+        <option>Total da empresa</option>
+      </select>
+      <select id="rc-medida">
+        <option value="valor">Medir em R$</option>
+        <option value="qtd">Medir em quantidade</option>
+      </select>
+    </div>
+
+    <div class="saz-bloco" id="rec-sazonalidade"></div>
+    <div class="saz-bloco" id="rec-variacao"></div>
+
+    <div class="rec-wrap">
+      <div id="board-receita"><div class="loading-msg">Carregando receita...</div></div>
     </div>
   </div>
 
@@ -1386,6 +1829,166 @@ body{
     <div class="modal-actions">
       <button class="btn-secondary" id="btn-cancel">Cancelar</button>
       <button class="btn-primary" id="btn-save">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay-rec">
+  <div class="modal">
+    <h3 id="modal-title-rec">Nova receita do mês</h3>
+    <input type="hidden" id="rec-edit-id">
+
+    <div class="rec-colar-box">
+      <h4>Atalho: ler o relatório do ERP</h4>
+      <p>Pegue o relatório "Produtos Vendidos Por Período - Faturamento" e envie o PDF aqui. O painel lê sozinho o mês, o faturamento, as notas, o ticket médio e a quebra por centro de resultado.</p>
+      <input type="file" id="rec-pdf" accept="application/pdf" style="width:100%;padding:8px 0;color:var(--mist);font-size:12.5px;">
+      <div class="rec-colar-ou">ou cole o texto do relatório</div>
+      <textarea id="rec-colar" placeholder="Cole aqui o texto do relatório..."></textarea>
+      <div class="modal-actions" style="margin-top:10px;">
+        <button class="btn-secondary" id="rec-btn-ler">Ler relatório</button>
+      </div>
+      <div class="rec-colar-status" id="rec-colar-status"></div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Mês de referência</label>
+        <input type="month" id="rec-mes">
+      </div>
+      <div class="field">
+        <label>Empresa</label>
+        <select id="rec-empresa">
+          <option>Flora Brasil</option>
+          <option>Novo Ciclo</option>
+          <option>Lotus</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Canal</label>
+        <select id="rec-canal">
+          <option>Web</option>
+          <option>Físico</option>
+          <option>Total da empresa</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Faturamento (R$)</label>
+        <input type="number" id="rec-faturamento" step="0.01" min="0" placeholder="0,00">
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Quantidade de notas</label>
+        <input type="number" id="rec-notas" step="1" min="0" placeholder="0">
+      </div>
+      <div class="field">
+        <label>Ticket médio (R$)</label>
+        <input type="number" id="rec-ticket" step="0.01" min="0" placeholder="0,00">
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Mudas de maracujá (R$)</label>
+        <input type="number" id="rec-maracuja" step="0.01" min="0" placeholder="0,00">
+      </div>
+      <div class="field">
+        <label>Mudas diversas (R$)</label>
+        <input type="number" id="rec-diversas" step="0.01" min="0" placeholder="0,00">
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Sementes (R$)</label>
+        <input type="number" id="rec-sementes" step="0.01" min="0" placeholder="0,00">
+      </div>
+      <div class="field">
+        <label>Revenda (R$)</label>
+        <input type="number" id="rec-revenda" step="0.01" min="0" placeholder="0,00">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Óleo e resíduos (R$)</label>
+      <input type="number" id="rec-oleo" step="0.01" min="0" placeholder="0,00">
+    </div>
+
+    <div class="rec-colar-ou" style="margin-top:18px;">Maracujá por cultivar</div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Muda FB 200 (R$)</label>
+        <input type="number" id="rec-mudaFb200" step="0.01" min="0" placeholder="0,00">
+      </div>
+      <div class="field">
+        <label>Muda FB 200 (unidades)</label>
+        <input type="number" id="rec-qtdMudaFb200" step="1" min="0" placeholder="0">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Muda FB 300 (R$)</label>
+        <input type="number" id="rec-mudaFb300" step="0.01" min="0" placeholder="0,00">
+      </div>
+      <div class="field">
+        <label>Muda FB 300 (unidades)</label>
+        <input type="number" id="rec-qtdMudaFb300" step="1" min="0" placeholder="0">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Enxertada FB 200 (R$)</label>
+        <input type="number" id="rec-enxFb200" step="0.01" min="0" placeholder="0,00">
+      </div>
+      <div class="field">
+        <label>Enxertada FB 200 (unidades)</label>
+        <input type="number" id="rec-qtdEnxFb200" step="1" min="0" placeholder="0">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Enxertada FB 300 (R$)</label>
+        <input type="number" id="rec-enxFb300" step="0.01" min="0" placeholder="0,00">
+      </div>
+      <div class="field">
+        <label>Enxertada FB 300 (unidades)</label>
+        <input type="number" id="rec-qtdEnxFb300" step="1" min="0" placeholder="0">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Semente FB 200 (R$)</label>
+        <input type="number" id="rec-semFb200" step="0.01" min="0" placeholder="0,00">
+      </div>
+      <div class="field">
+        <label>Semente FB 200 (kg)</label>
+        <input type="number" id="rec-kgSemFb200" step="0.0001" min="0" placeholder="0">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Semente FB 300 (R$)</label>
+        <input type="number" id="rec-semFb300" step="0.01" min="0" placeholder="0,00">
+      </div>
+      <div class="field">
+        <label>Semente FB 300 (kg)</label>
+        <input type="number" id="rec-kgSemFb300" step="0.0001" min="0" placeholder="0">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Observações</label>
+      <textarea id="rec-obs" rows="2" placeholder="Ex: mês com feira, promoção de muda enxertada..."></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" id="rec-btn-cancel">Cancelar</button>
+      <button class="btn-primary" id="rec-btn-save">Salvar</button>
     </div>
   </div>
 </div>
@@ -1935,24 +2538,28 @@ document.getElementById('btn-save').addEventListener('click', async ()=>{
 /* ---------- Abas ---------- */
 document.getElementById('tab-demandas').addEventListener('click', ()=> switchTab('demandas'));
 document.getElementById('tab-financeiro').addEventListener('click', ()=> switchTab('financeiro'));
+document.getElementById('tab-receita').addEventListener('click', ()=> switchTab('receita'));
 
 function switchTab(tab){
-  document.getElementById('tab-demandas').classList.toggle('active', tab==='demandas');
-  document.getElementById('tab-financeiro').classList.toggle('active', tab==='financeiro');
-  document.getElementById('view-demandas').style.display = tab==='demandas' ? 'block' : 'none';
-  document.getElementById('view-financeiro').style.display = tab==='financeiro' ? 'block' : 'none';
+  ['demandas','financeiro','receita'].forEach(t=>{
+    const btnTab = document.getElementById('tab-'+t);
+    if(btnTab) btnTab.classList.toggle('active', tab===t);
+    const view = document.getElementById('view-'+t);
+    if(view) view.style.display = tab===t ? 'block' : 'none';
+  });
 
-  const titles = {demandas:'Painel de Demandas', financeiro:'Financeiro'};
+  const titles = {demandas:'Painel de Demandas', financeiro:'Financeiro', receita:'Receita'};
   document.getElementById('page-title').textContent = titles[tab];
 
   const btn = document.getElementById('btn-open-modal');
-  const btnLabels = {demandas:'+ Nova demanda', financeiro:'+ Novo pagamento'};
+  const btnLabels = {demandas:'+ Nova demanda', financeiro:'+ Novo pagamento', receita:'+ Nova receita'};
   btn.textContent = btnLabels[tab];
-  const openers = {demandas:()=>openModal(null), financeiro:()=>openFinModal(null)};
+  const openers = {demandas:()=>openModal(null), financeiro:()=>openFinModal(null), receita:()=>openRecModal(null)};
   btn.onclick = openers[tab];
 
   if(tab==='demandas') render();
-  else renderFin();
+  else if(tab==='financeiro') renderFin();
+  else renderReceita();
 }
 
 /* ---------- Financeiro ---------- */
@@ -3016,9 +3623,744 @@ document.getElementById('crm-btn-save').addEventListener('click', async ()=>{
   document.getElementById(id).addEventListener('change', renderCrm);
 });
 
+
+/* ---------- Receita (vendas mes a mes) ---------- */
+let receitas = [];
+let receitaIndisponivel = false;
+
+const MESES_ABREV = {jan:'01',fev:'02',mar:'03',abr:'04',mai:'05',jun:'06',jul:'07',ago:'08',set:'09',out:'10',nov:'11',dez:'12'};
+const MESES_NOME = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+const CAMPOS_CULTIVAR = [
+  {valor:'mudaFb200', qtd:'qtdMudaFb200', label:'Muda FB 200',      unidade:'un'},
+  {valor:'mudaFb300', qtd:'qtdMudaFb300', label:'Muda FB 300',      unidade:'un'},
+  {valor:'enxFb200',  qtd:'qtdEnxFb200',  label:'Enxertada FB 200', unidade:'un'},
+  {valor:'enxFb300',  qtd:'qtdEnxFb300',  label:'Enxertada FB 300', unidade:'un'},
+  {valor:'semFb200',  qtd:'kgSemFb200',   label:'Semente FB 200',   unidade:'kg'},
+  {valor:'semFb300',  qtd:'kgSemFb300',   label:'Semente FB 300',   unidade:'kg'}
+];
+
+const CENTROS_RECEITA = [
+  {key:'maracuja', label:'Mudas de maracujá', re:/MUDAS?\s+(DE\s+)?MARACUJ/i},
+  {key:'diversas', label:'Mudas diversas',    re:/MUDAS?\s+DIVERSAS/i},
+  {key:'sementes', label:'Sementes',          re:/SEMENTES?\s/i},
+  {key:'revenda',  label:'Revenda',           re:/REVENDA/i},
+  {key:'oleo',     label:'Óleo e resíduos',   re:/[OÓ]LEO|RES[IÍ]DUO/i}
+];
+
+function labelMes(mes){
+  if(!mes || mes.length < 7) return mes || '';
+  const ano = mes.slice(0,4);
+  const idx = parseInt(mes.slice(5,7),10) - 1;
+  const nome = MESES_NOME[idx] || mes.slice(5,7);
+  return nome.charAt(0).toUpperCase() + nome.slice(1) + '/' + ano;
+}
+
+// quantidade: o relatorio usa ponto como decimal (0.640875 KG) e nao usa separador de milhar
+function numeroQtd(txt){
+  if(txt === null || txt === undefined) return 0;
+  let t = String(txt).replace(/\s/g,'');
+  if(/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g,'');
+  else if(t.indexOf(',') >= 0) t = t.replace(/\./g,'').replace(',','.');
+  const n = parseFloat(t);
+  return isNaN(n) ? 0 : n;
+}
+
+function numeroBR(txt){
+  if(txt === null || txt === undefined) return 0;
+  let t = String(txt).replace(/R\$/gi,'').replace(/\s/g,'');
+  if(t.indexOf(',') >= 0){
+    t = t.replace(/\./g,'').replace(',','.');
+  }
+  const n = parseFloat(t);
+  return isNaN(n) ? 0 : n;
+}
+
+async function loadReceitaData(){
+  try{
+    const rows = await apiGet('Receita');
+    if(!Array.isArray(rows)) throw new Error((rows && rows.error) ? rows.error : 'resposta inesperada');
+    receitas = rows.map(r=>({
+      id: r.id || uid(),
+      mes: String(r.mes || '').slice(0,7),
+      empresa: r.empresa || 'Flora Brasil',
+      canal: r.canal || 'Web',
+      faturamento: Number(r.faturamento) || 0,
+      notas: Number(r.notas) || 0,
+      ticketMedio: Number(r.ticketMedio) || 0,
+      maracuja: Number(r.maracuja) || 0,
+      diversas: Number(r.diversas) || 0,
+      sementes: Number(r.sementes) || 0,
+      revenda: Number(r.revenda) || 0,
+      oleo: Number(r.oleo) || 0,
+      mudaFb200: Number(r.mudaFb200) || 0, qtdMudaFb200: Number(r.qtdMudaFb200) || 0,
+      mudaFb300: Number(r.mudaFb300) || 0, qtdMudaFb300: Number(r.qtdMudaFb300) || 0,
+      enxFb200: Number(r.enxFb200) || 0,   qtdEnxFb200: Number(r.qtdEnxFb200) || 0,
+      enxFb300: Number(r.enxFb300) || 0,   qtdEnxFb300: Number(r.qtdEnxFb300) || 0,
+      semFb200: Number(r.semFb200) || 0,   kgSemFb200: Number(r.kgSemFb200) || 0,
+      semFb300: Number(r.semFb300) || 0,   kgSemFb300: Number(r.kgSemFb300) || 0,
+      obs: r.obs || ''
+    }));
+    receitaIndisponivel = false;
+  }catch(e){
+    console.error('Erro ao carregar receita', e);
+    receitas = [];
+    receitaIndisponivel = true;
+  }
+}
+
+async function saveReceita(){
+  try{
+    await apiSave('Receita', receitas);
+  }catch(e){
+    console.error('Erro ao salvar receita', e);
+  }
+}
+
+function midiaDoMes(mes, empresa){
+  return pagamentos
+    .filter(p => p.status === 'pago'
+      && typeof p.tipo === 'string' && p.tipo.indexOf('Mídia - ') === 0
+      && p.vencimento && String(p.vencimento).slice(0,7) === mes
+      && (!empresa || p.empresa === empresa))
+    .reduce((s,p)=> s + (Number(p.valor)||0), 0);
+}
+
+function atualizaFiltroAnos(){
+  const sel = document.getElementById('rc-ano');
+  if(!sel) return;
+  const atual = sel.value;
+  const anos = Array.from(new Set(receitas.map(r=>r.mes.slice(0,4)).filter(Boolean))).sort().reverse();
+  sel.innerHTML = '<option value="">Todos os anos</option>' + anos.map(a=>`<option>${a}</option>`).join('');
+  if(anos.indexOf(atual) >= 0) sel.value = atual;
+}
+
+function renderRecSummary(linhas){
+  const el = document.getElementById('rec-summary');
+  if(!el) return;
+  const totalRec = linhas.reduce((s,l)=>s+l.faturamento,0);
+  const totalMidia = linhas.reduce((s,l)=>s+l.midia,0);
+  const totalNotas = linhas.reduce((s,l)=>s+l.notas,0);
+  const ticket = totalNotas ? totalRec/totalNotas : 0;
+  const retorno = totalMidia ? totalRec/totalMidia : 0;
+  const pctMidia = totalRec ? (totalMidia/totalRec)*100 : 0;
+
+  const chipRec = `
+    <div class="cat-chip-media">
+      <div class="cat-label">Receita no período</div>
+      <div class="cat-valor">${formatBRL(totalRec)}</div>
+      <div class="media-breakdown">
+        <div class="media-breakdown-row"><span class="plat-nome">Meses lançados</span><span class="plat-valor">${linhas.length}</span></div>
+        <div class="media-breakdown-row"><span class="plat-nome">Notas emitidas</span><span class="plat-valor">${totalNotas.toLocaleString('pt-BR')}</span></div>
+        <div class="media-breakdown-row"><span class="plat-nome">Ticket médio</span><span class="plat-valor">${formatBRL(ticket)}</span></div>
+      </div>
+    </div>`;
+
+  const chips = [
+    {label:'Investido em mídia', valor: formatBRL(totalMidia)},
+    {label:'Receita por R$ 1 de mídia', valor: totalMidia ? 'R$ ' + retorno.toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2}) : '-'},
+    {label:'Mídia sobre a receita', valor: totalRec ? pctMidia.toLocaleString('pt-BR',{minimumFractionDigits:1, maximumFractionDigits:1}) + '%' : '-'}
+  ].map(c=>`<div class="cat-chip"><div class="cat-label">${escapeHtml(c.label)}</div><div class="cat-valor">${c.valor}</div></div>`).join('');
+
+  el.innerHTML = chipRec + chips;
+}
+
+
+/* ----- sazonalidade por cultivar e variacao mes a mes ----- */
+function medidaAtual(){
+  const el = document.getElementById('rc-medida');
+  return el && el.value === 'qtd' ? 'qtd' : 'valor';
+}
+
+function valorCategoria(linha, cat, medida){
+  return medida === 'qtd' ? (Number(linha[cat.qtd]) || 0) : (Number(linha[cat.valor]) || 0);
+}
+
+function formataMedida(n, cat, medida){
+  if(!n) return '';
+  if(medida === 'valor'){
+    if(n >= 1000) return (n/1000).toLocaleString('pt-BR',{maximumFractionDigits:1}) + 'k';
+    return n.toLocaleString('pt-BR',{maximumFractionDigits:0});
+  }
+  if(cat.unidade === 'kg') return n.toLocaleString('pt-BR',{maximumFractionDigits:2});
+  if(n >= 1000) return (n/1000).toLocaleString('pt-BR',{maximumFractionDigits:1}) + 'k';
+  return n.toLocaleString('pt-BR',{maximumFractionDigits:0});
+}
+
+function formataMedidaCheia(n, cat, medida){
+  if(medida === 'valor') return formatBRL(n);
+  const casas = cat.unidade === 'kg' ? 4 : 0;
+  return n.toLocaleString('pt-BR',{maximumFractionDigits:casas}) + ' ' + cat.unidade;
+}
+
+function anoDaSazonalidade(linhas){
+  const fAno = document.getElementById('rc-ano').value;
+  if(fAno) return fAno;
+  const anos = Array.from(new Set(linhas.map(l=>l.mes.slice(0,4)))).sort();
+  return anos.length ? anos[anos.length-1] : '';
+}
+
+function renderSazonalidade(linhas){
+  const el = document.getElementById('rec-sazonalidade');
+  if(!el) return;
+  const medida = medidaAtual();
+  const ano = anoDaSazonalidade(linhas);
+  const doAno = linhas.filter(l=> l.mes.slice(0,4) === ano);
+
+  const temAlgo = doAno.some(l=> CAMPOS_CULTIVAR.some(c=> valorCategoria(l, c, medida) > 0));
+  if(!ano || !temAlgo){
+    el.innerHTML = '';
+    return;
+  }
+
+  // soma por categoria e por mes
+  const matriz = {};
+  CAMPOS_CULTIVAR.forEach(c=>{
+    matriz[c.valor] = new Array(12).fill(0);
+  });
+  doAno.forEach(l=>{
+    const idx = parseInt(l.mes.slice(5,7),10) - 1;
+    if(idx < 0 || idx > 11) return;
+    CAMPOS_CULTIVAR.forEach(c=>{ matriz[c.valor][idx] += valorCategoria(l, c, medida); });
+  });
+
+  const mesesCurtos = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const mesesComDado = new Set(doAno.map(l=> parseInt(l.mes.slice(5,7),10) - 1));
+
+  const linhasHtml = CAMPOS_CULTIVAR.map(c=>{
+    const serie = matriz[c.valor];
+    const total = serie.reduce((s,v)=>s+v,0);
+    const maximo = Math.max.apply(null, serie);
+    const picoIdx = serie.indexOf(maximo);
+
+    const celulas = serie.map((v,i)=>{
+      if(!mesesComDado.has(i)){
+        return `<td class="saz-vazio" title="${mesesCurtos[i]}: mês ainda não lançado">·</td>`;
+      }
+      const intensidade = maximo ? v / maximo : 0;
+      const alpha = v ? (0.08 + intensidade * 0.46).toFixed(2) : 0.04;
+      const cor = v ? `rgba(27,122,75,${alpha})` : 'rgba(62,53,33,0.04)';
+      const texto = v ? formataMedida(v, c, medida) : '0';
+      const titulo = `${c.label} em ${mesesCurtos[i]}/${ano}: ${formataMedidaCheia(v, c, medida)}`;
+      return `<td style="background:${cor};" title="${escapeHtml(titulo)}">${escapeHtml(texto)}</td>`;
+    }).join('');
+
+    // concentracao: quanto do ano esta nos tres meses mais fortes
+    const ordenado = serie.slice().sort((a,b)=> b-a);
+    const top3 = ordenado.slice(0,3).reduce((s,v)=>s+v,0);
+    const conc = total ? Math.round((top3/total)*100) : 0;
+    const picoTxt = !total
+      ? 'sem venda no período'
+      : (mesesComDado.size >= 4
+          ? `pico em ${mesesCurtos[picoIdx]}, ${conc}% em 3 meses`
+          : `pico em ${mesesCurtos[picoIdx]}`);
+
+    return `<tr><td class="saz-cat">${escapeHtml(c.label)}</td>${celulas}<td class="saz-pico">${escapeHtml(picoTxt)}</td></tr>`;
+  }).join('');
+
+  const cabecalho = mesesCurtos.map(m=>`<th>${m}</th>`).join('');
+  const rotuloMedida = medida === 'valor' ? 'em R$' : 'em quantidade vendida';
+
+  el.innerHTML = `
+    <div class="saz-head">
+      <h3>Sazonalidade ${escapeHtml(ano)}</h3>
+      <span class="saz-sub">maracujá por cultivar, ${rotuloMedida}. Quanto mais escuro, mais forte o mês.</span>
+    </div>
+    <table class="saz-table">
+      <thead><tr><th class="saz-cat">Categoria</th>${cabecalho}<th></th></tr></thead>
+      <tbody>${linhasHtml}</tbody>
+    </table>
+    <div class="saz-legenda">Um ponto quer dizer que o mês ainda não foi lançado, e é diferente de zero, que é mês lançado sem venda daquela categoria.</div>`;
+}
+
+function renderVariacao(linhas){
+  const el = document.getElementById('rec-variacao');
+  if(!el) return;
+  const medida = medidaAtual();
+  const ano = anoDaSazonalidade(linhas);
+  const doAno = linhas.filter(l=> l.mes.slice(0,4) === ano).slice().sort((a,b)=> a.mes.localeCompare(b.mes));
+
+  if(doAno.length < 2){
+    el.innerHTML = '';
+    return;
+  }
+
+  const mesesCurtos = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const itens = [];
+
+  for(let i = 1; i < doAno.length; i++){
+    const atual = doAno[i], anterior = doAno[i-1];
+    const deltas = CAMPOS_CULTIVAR.map(c=>{
+      const a = valorCategoria(anterior, c, medida);
+      const b = valorCategoria(atual, c, medida);
+      return {cat:c, de:a, para:b, delta: b - a, pct: a ? ((b - a)/a)*100 : null};
+    }).filter(d=> d.de > 0 || d.para > 0);
+
+    if(!deltas.length) continue;
+
+    const subiu = deltas.filter(d=> d.delta > 0).sort((x,y)=> y.delta - x.delta)[0];
+    const caiu = deltas.filter(d=> d.delta < 0).sort((x,y)=> x.delta - y.delta)[0];
+
+    const txtSubiu = subiu
+      ? `<span class="var-alta">▲ <b>${escapeHtml(subiu.cat.label)}</b> ${formataMedidaCheia(subiu.delta, subiu.cat, medida)}${subiu.pct === null ? ' (começou agora)' : ' (' + (subiu.pct >= 0 ? '+' : '') + subiu.pct.toLocaleString('pt-BR',{maximumFractionDigits:0}) + '%)'}</span>`
+      : '<span class="var-neutro">nada subiu</span>';
+    const txtCaiu = caiu
+      ? `<span class="var-queda">▼ <b>${escapeHtml(caiu.cat.label)}</b> ${formataMedidaCheia(caiu.delta, caiu.cat, medida)}${caiu.pct === null ? '' : ' (' + caiu.pct.toLocaleString('pt-BR',{maximumFractionDigits:0}) + '%)'}</span>`
+      : '<span class="var-neutro">nada caiu</span>';
+
+    itens.push(`<div class="var-linha">
+      <span class="var-mes">${mesesCurtos[parseInt(anterior.mes.slice(5,7),10)-1]} para ${mesesCurtos[parseInt(atual.mes.slice(5,7),10)-1]}</span>
+      ${txtSubiu}
+      ${txtCaiu}
+    </div>`);
+  }
+
+  if(!itens.length){ el.innerHTML = ''; return; }
+
+  el.innerHTML = `
+    <div class="saz-head">
+      <h3>O que mais cresceu de um mês para o outro</h3>
+      <span class="saz-sub">${medida === 'valor' ? 'variação em R$' : 'variação em quantidade'}, comparando meses lançados em sequência</span>
+    </div>
+    <div class="var-lista">${itens.reverse().join('')}</div>`;
+}
+
+function renderReceita(){
+  const board = document.getElementById('board-receita');
+  if(!board) return;
+
+  if(receitaIndisponivel){
+    document.getElementById('rec-summary').innerHTML = '';
+    document.getElementById('rec-nota').textContent = '';
+    document.getElementById('sub-info').textContent = 'aba Receita ainda não criada na planilha';
+    board.innerHTML = '<div class="loading-msg">Ainda não existe a aba "Receita" na planilha, ou não foi possível conectar. Crie na planilha do painel uma aba chamada exatamente <b>Receita</b>, com a primeira linha de cabeçalhos: id, mes, empresa, canal, faturamento, notas, ticketMedio, maracuja, diversas, sementes, revenda, oleo, obs. Depois recarregue esta página.</div>';
+    return;
+  }
+
+  atualizaFiltroAnos();
+  const fAno = document.getElementById('rc-ano').value;
+  const fEmpresa = document.getElementById('rc-empresa').value;
+  const fCanal = document.getElementById('rc-canal').value;
+
+  const filtradas = receitas.filter(r=>{
+    if(fAno && r.mes.slice(0,4) !== fAno) return false;
+    if(fEmpresa && r.empresa !== fEmpresa) return false;
+    if(fCanal && r.canal !== fCanal) return false;
+    return true;
+  }).sort((a,b)=> b.mes.localeCompare(a.mes));
+
+  const linhas = filtradas.map(r=>{
+    const midia = midiaDoMes(r.mes, r.empresa);
+    const ticket = r.ticketMedio || (r.notas ? r.faturamento / r.notas : 0);
+    return {
+      ...r,
+      midia,
+      ticket,
+      retorno: midia ? r.faturamento / midia : 0,
+      pctMidia: r.faturamento ? (midia / r.faturamento) * 100 : 0
+    };
+  });
+
+  renderRecSummary(linhas);
+  renderSazonalidade(linhas);
+  renderVariacao(linhas);
+  document.getElementById('rec-nota').innerHTML = 'A coluna de mídia vem sozinha do Financeiro: soma os pagamentos pagos do tipo Mídia no mesmo mês e na mesma empresa. A receita é a do canal inteiro, não só a venda que veio de anúncio, então leia a coluna de retorno como um indicador de eficiência, não como atribuição de campanha.';
+
+  const totRec = linhas.reduce((s,l)=>s+l.faturamento,0);
+  const totMidia = linhas.reduce((s,l)=>s+l.midia,0);
+  const totNotas = linhas.reduce((s,l)=>s+l.notas,0);
+
+  document.getElementById('sub-info').textContent = linhas.length
+    ? `${linhas.length} ${linhas.length===1?'mês lançado':'meses lançados'} · ${formatBRL(totRec)} de receita · ${formatBRL(totMidia)} em mídia`
+    : 'nenhum mês lançado ainda';
+
+  if(!linhas.length){
+    board.innerHTML = '<div class="loading-msg">Nenhuma receita lançada ainda. Clique em "+ Nova receita" e envie o PDF do relatório do ERP.</div>';
+    return;
+  }
+
+  const corpo = linhas.map(l=>{
+    const classeRetorno = l.retorno >= 10 ? 'rec-forte' : (l.retorno && l.retorno < 5 ? 'rec-fraco' : '');
+    return `<tr>
+      <td>${escapeHtml(labelMes(l.mes))}<div style="font-size:11px;color:var(--mist-dim);">${escapeHtml(l.empresa)} · ${escapeHtml(l.canal)}</div></td>
+      <td>${formatBRL(l.faturamento)}</td>
+      <td>${(l.notas||0).toLocaleString('pt-BR')}</td>
+      <td>${formatBRL(l.ticket)}</td>
+      <td>${formatBRL(l.midia)}</td>
+      <td class="${classeRetorno}">${l.midia ? 'R$ ' + l.retorno.toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2}) : '-'}</td>
+      <td>${l.faturamento ? l.pctMidia.toLocaleString('pt-BR',{minimumFractionDigits:1, maximumFractionDigits:1}) + '%' : '-'}</td>
+      <td><div class="rec-acoes">
+        <button data-rec-edit="${l.id}">Editar</button>
+        <button data-rec-del="${l.id}">Excluir</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+
+  board.innerHTML = `
+    <table class="rec-table">
+      <thead>
+        <tr>
+          <th>Mês</th><th>Receita</th><th>Notas</th><th>Ticket médio</th>
+          <th>Mídia</th><th>Receita / mídia</th><th>% mídia</th><th></th>
+        </tr>
+      </thead>
+      <tbody>${corpo}</tbody>
+      <tfoot>
+        <tr>
+          <td>Total</td>
+          <td>${formatBRL(totRec)}</td>
+          <td>${totNotas.toLocaleString('pt-BR')}</td>
+          <td>${formatBRL(totNotas ? totRec/totNotas : 0)}</td>
+          <td>${formatBRL(totMidia)}</td>
+          <td>${totMidia ? 'R$ ' + (totRec/totMidia).toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2}) : '-'}</td>
+          <td>${totRec ? ((totMidia/totRec)*100).toLocaleString('pt-BR',{minimumFractionDigits:1, maximumFractionDigits:1}) + '%' : '-'}</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>`;
+
+  board.querySelectorAll('[data-rec-edit]').forEach(b=>{
+    b.addEventListener('click', ()=> openRecModal(b.getAttribute('data-rec-edit')));
+  });
+  board.querySelectorAll('[data-rec-del]').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      const id = b.getAttribute('data-rec-del');
+      const alvo = receitas.find(r=>r.id===id);
+      if(!alvo) return;
+      if(!confirm(`Excluir a receita de ${labelMes(alvo.mes)} (${alvo.empresa} · ${alvo.canal})?`)) return;
+      receitas = receitas.filter(r=>r.id!==id);
+      renderReceita();
+      await saveReceita();
+    });
+  });
+}
+
+/* ----- leitura do relatorio do ERP ----- */
+function lerRelatorioERP(texto){
+  const t = String(texto || '');
+  const out = {mes:'', faturamento:0, notas:0, ticket:0, centros:{}, achou:[], incerto:false};
+  if(!t.trim()) return out;
+
+  // mes de referencia
+  let m = t.match(/Per[ií]odo\s+de\s+(\d{1,2})\s*\/\s*([A-Za-zçÇãÃéÉ]{3,})\s*\/\s*(\d{4})/i);
+  if(m){
+    const abrev = m[2].slice(0,3).toLowerCase()
+      .replace('ç','c').replace('ã','a').replace('é','e');
+    const mm = MESES_ABREV[abrev] || MESES_ABREV[m[2].slice(0,3).toLowerCase()];
+    if(mm){ out.mes = m[3] + '-' + mm; out.achou.push('mês'); }
+  }
+  if(!out.mes){
+    m = t.match(/Per[ií]odo\s+de\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
+    if(m){ out.mes = m[3] + '-' + String(m[2]).padStart(2,'0'); out.achou.push('mês'); }
+  }
+
+  // faturamento total: primeiro na mesma linha, que e o formato confiavel
+  m = t.match(/Totalizador[^\n\r]{0,160}?R\$\s*([\d.,]+)/i);
+  if(!m){
+    m = t.match(/Totalizador[\s\S]{0,160}?R\$\s*([\d.,]+)/i);
+    if(m) out.incerto = true;
+  }
+  if(m){ out.faturamento = numeroBR(m[1]); out.achou.push('faturamento'); }
+
+  // ticket medio
+  m = t.match(/Ticket\s*M[eéè]dio[^\n\r]{0,120}?R\$\s*([\d.,]+)/i);
+  if(!m){
+    m = t.match(/Ticket\s*M[eéè]dio[\s\S]{0,120}?R\$\s*([\d.,]+)/i);
+    if(m) out.incerto = true;
+  }
+  if(m){ out.ticket = numeroBR(m[1]); out.achou.push('ticket médio'); }
+
+  // quantidade de notas
+  m = t.match(/Qtd\.?\s*Notas:?\s*(\d{1,7})(?!\d*[.,]\d)/i);
+  if(m) out.notas = parseInt(m[1],10);
+  if(!out.notas){
+    m = t.match(/Ticket\s*M[eéè]dio:?\s*(\d{1,7})\s*R\$/i);
+    if(m) out.notas = parseInt(m[1],10);
+  }
+  if(!out.notas && out.faturamento && out.ticket){
+    out.notas = Math.round(out.faturamento / out.ticket);
+  }
+  if(out.notas) out.achou.push('notas');
+
+  // linhas de produto: separa maracuja por cultivar e por tipo
+  out.itens = {};
+  const reProduto = /^\s*(\d{2,7})\s+(.+?)\s{2,}([\d.,]+)\s+(UN|KG|PC|MIL|CX)\b[\s\S]{0,40}?R\$\s*([\d.,]+)\s+R\$\s*([\d.,]+)/i;
+  const reProdutoSolto = /^\s*(\d{2,7})\s+(.+?)\s+([\d.,]+)\s+(UN|KG|PC|MIL|CX)\s+R\$\s*([\d.,]+)\s+R\$\s*([\d.,]+)/i;
+  t.split(/\r?\n/).forEach(linha=>{
+    const mp = linha.match(reProduto) || linha.match(reProdutoSolto);
+    if(!mp) return;
+    const nome = mp[2].toUpperCase();
+    const quantidade = numeroQtd(mp[3]);
+    const total = numeroBR(mp[6]);
+    if(!total) return;
+
+    const ehFb200 = /FB\s*200|YELLOW\s*MASTER/.test(nome);
+    const ehFb300 = /FB\s*300|ARAGUARI/.test(nome);
+    if(!ehFb200 && !ehFb300) return;
+
+    let base;
+    if(/SEMENTE/.test(nome)) base = ehFb200 ? 'semFb200' : 'semFb300';
+    else if(/MUDA/.test(nome) && /ENXERTAD/.test(nome)) base = ehFb200 ? 'enxFb200' : 'enxFb300';
+    else if(/MUDA/.test(nome)) base = ehFb200 ? 'mudaFb200' : 'mudaFb300';
+    else return;
+
+    const campo = CAMPOS_CULTIVAR.find(c=>c.valor===base);
+    out.itens[base] = (out.itens[base] || 0) + total;
+    out.itens[campo.qtd] = (out.itens[campo.qtd] || 0) + quantidade;
+  });
+  if(Object.keys(out.itens).length) out.achou.push('maracujá por cultivar');
+
+  // centros de resultado
+  const headers = [];
+  const reHeader = /Centro\s+de\s+Resultado:\s*(\d{4,8})\s*-\s*([^\n\r]+)/gi;
+  let h;
+  while((h = reHeader.exec(t)) !== null){
+    headers.push({nome: h[2].trim(), inicio: h.index + h[0].length});
+  }
+  // um valor por nome de centro: se o texto vier duplicado, o nome repete e sobrescreve em vez de somar
+  const porNome = {};
+  headers.forEach((hd, i)=>{
+    const fim = (i+1 < headers.length) ? headers[i+1].inicio : t.length;
+    const trecho = t.slice(hd.inicio, fim);
+    // o valor tem que estar na mesma linha do total, senao e cópia desalinhada e nao da para confiar
+    const reTotal = /Total\s+Centro\s+de\s+Resultado:[^\n\r]{0,160}?R\$\s*([\d.,]+)/gi;
+    let ult = null, mm2;
+    while((mm2 = reTotal.exec(trecho)) !== null) ult = mm2;
+    if(!ult){
+      if(/Total\s+Centro\s+de\s+Resultado/i.test(trecho)) out.incerto = true;
+      return;
+    }
+    porNome[hd.nome] = numeroBR(ult[1]);
+  });
+  Object.keys(porNome).forEach(nome=>{
+    const alvo = CENTROS_RECEITA.find(c=> c.re.test(nome));
+    const chave = alvo ? alvo.key : 'outros';
+    out.centros[chave] = (out.centros[chave] || 0) + porNome[nome];
+  });
+  if(Object.keys(out.centros).length) out.achou.push('quebra por centro de resultado');
+
+  // se o totalizador nao apareceu, soma os centros
+  if(!out.faturamento){
+    const soma = Object.values(out.centros).reduce((s,v)=>s+v,0);
+    if(soma){ out.faturamento = soma; out.achou.push('faturamento (somado dos centros)'); }
+  }
+  if(!out.ticket && out.faturamento && out.notas) out.ticket = out.faturamento / out.notas;
+
+  // cópia desalinhada: os números podem ter vindo de outra coluna, então não preenche nada de dinheiro
+  if(out.incerto){
+    out.faturamento = 0;
+    out.ticket = 0;
+    out.centros = {};
+    out.itens = {};
+    out.achou = out.achou.filter(a=> a !== 'faturamento' && a !== 'ticket médio' && a !== 'maracujá por cultivar' && a !== 'quebra por centro de resultado');
+  }
+
+  return out;
+}
+
+function openRecModal(id){
+  const r = id ? receitas.find(x=>x.id===id) : null;
+  document.getElementById('modal-title-rec').textContent = r ? 'Editar receita do mês' : 'Nova receita do mês';
+  document.getElementById('rec-edit-id').value = r ? r.id : '';
+  document.getElementById('rec-colar').value = '';
+  document.getElementById('rec-pdf').value = '';
+  document.getElementById('rec-colar-status').textContent = '';
+  document.getElementById('rec-mes').value = r ? r.mes : new Date().toISOString().slice(0,7);
+  document.getElementById('rec-empresa').value = r ? r.empresa : 'Flora Brasil';
+  document.getElementById('rec-canal').value = r ? r.canal : 'Web';
+  document.getElementById('rec-faturamento').value = r ? r.faturamento : '';
+  document.getElementById('rec-notas').value = r ? r.notas : '';
+  document.getElementById('rec-ticket').value = r ? r.ticketMedio : '';
+  document.getElementById('rec-maracuja').value = r ? r.maracuja : '';
+  document.getElementById('rec-diversas').value = r ? r.diversas : '';
+  document.getElementById('rec-sementes').value = r ? r.sementes : '';
+  document.getElementById('rec-revenda').value = r ? r.revenda : '';
+  document.getElementById('rec-oleo').value = r ? r.oleo : '';
+  CAMPOS_CULTIVAR.forEach(c=>{
+    document.getElementById('rec-'+c.valor).value = r ? (r[c.valor] || '') : '';
+    document.getElementById('rec-'+c.qtd).value = r ? (r[c.qtd] || '') : '';
+  });
+  document.getElementById('rec-obs').value = r ? r.obs : '';
+  document.getElementById('overlay-rec').classList.add('show');
+}
+
+function closeRecModal(){
+  document.getElementById('overlay-rec').classList.remove('show');
+}
+
+document.getElementById('rec-btn-cancel').addEventListener('click', closeRecModal);
+document.getElementById('overlay-rec').addEventListener('click', e=>{
+  if(e.target.id === 'overlay-rec') closeRecModal();
+});
+
+/* ----- leitura direta do PDF, mais confiavel que copiar e colar ----- */
+let pdfJsPronto = null;
+function carregarPdfJs(){
+  if(pdfJsPronto) return pdfJsPronto;
+  pdfJsPronto = new Promise((resolve, reject)=>{
+    if(window.pdfjsLib){ resolve(window.pdfjsLib); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = ()=>{
+      if(!window.pdfjsLib){ reject(new Error('leitor de PDF não inicializou')); return; }
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      resolve(window.pdfjsLib);
+    };
+    s.onerror = ()=> reject(new Error('não consegui baixar o leitor de PDF'));
+    document.head.appendChild(s);
+  });
+  return pdfJsPronto;
+}
+
+// remonta o PDF em linhas, agrupando os pedaços de texto pela altura na página
+async function textoDoPdf(file){
+  const lib = await carregarPdfJs();
+  const buf = await file.arrayBuffer();
+  const pdf = await lib.getDocument({data: buf}).promise;
+  const linhas = [];
+  for(let p = 1; p <= pdf.numPages; p++){
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    const porY = new Map();
+    tc.items.forEach(it=>{
+      if(!it.str || !it.str.trim()) return;
+      const x = it.transform[4];
+      const y = Math.round(it.transform[5]);
+      let chave = null;
+      for(const k of porY.keys()){ if(Math.abs(k - y) <= 2){ chave = k; break; } }
+      if(chave === null){ chave = y; porY.set(chave, []); }
+      porY.get(chave).push({x: x, s: it.str});
+    });
+    Array.from(porY.keys()).sort((a,b)=> b - a).forEach(y=>{
+      const linha = porY.get(y).sort((a,b)=> a.x - b.x).map(o=>o.s).join(' ').replace(/\s+/g,' ').trim();
+      if(linha) linhas.push(linha);
+    });
+  }
+  return linhas.join('\n');
+}
+
+function aplicarLeituraERP(texto, origem){
+  const statusEl = document.getElementById('rec-colar-status');
+  const lido = lerRelatorioERP(texto);
+
+  if(!lido.achou.length){
+    statusEl.style.color = 'var(--ember)';
+    statusEl.textContent = origem === 'pdf'
+      ? 'Li o PDF, mas não reconheci o formato do relatório. Preencha os campos na mão.'
+      : 'Não reconheci esse texto. Envie o PDF no campo acima, ou preencha os campos na mão.';
+    return;
+  }
+
+  if(lido.mes) document.getElementById('rec-mes').value = lido.mes;
+  if(lido.faturamento) document.getElementById('rec-faturamento').value = lido.faturamento.toFixed(2);
+  if(lido.notas) document.getElementById('rec-notas').value = lido.notas;
+  if(lido.ticket) document.getElementById('rec-ticket').value = lido.ticket.toFixed(2);
+  ['maracuja','diversas','sementes','revenda','oleo'].forEach(k=>{
+    document.getElementById('rec-'+k).value = lido.centros[k] ? lido.centros[k].toFixed(2) : '';
+  });
+  CAMPOS_CULTIVAR.forEach(c=>{
+    const v = (lido.itens || {})[c.valor];
+    const q = (lido.itens || {})[c.qtd];
+    document.getElementById('rec-'+c.valor).value = v ? v.toFixed(2) : '';
+    document.getElementById('rec-'+c.qtd).value = q ? (c.unidade === 'kg' ? q.toFixed(4) : Math.round(q)) : '';
+  });
+
+  // conferencias: o painel avisa quando os numeros nao fecham entre si
+  const avisos = [];
+  const somaCentros = ['maracuja','diversas','sementes','revenda','oleo','outros']
+    .reduce((s,k)=> s + (lido.centros[k] || 0), 0);
+  if(lido.faturamento && somaCentros && Math.abs(somaCentros - lido.faturamento) > Math.max(1, lido.faturamento * 0.01)){
+    avisos.push('a soma dos centros de resultado (' + formatBRL(somaCentros) + ') não fecha com o total (' + formatBRL(lido.faturamento) + ')');
+  }
+  if(lido.faturamento && lido.notas && lido.ticket){
+    const calculado = lido.faturamento / lido.notas;
+    if(Math.abs(calculado - lido.ticket) > Math.max(0.5, lido.ticket * 0.02)){
+      avisos.push('o ticket médio do relatório não bate com faturamento dividido por notas');
+    }
+  }
+  if(lido.incerto) avisos.push('o texto do relatório veio com as colunas embaralhadas, então não preenchi os valores. Envie o PDF no campo acima, que aí a leitura é confiável');
+  if(lido.centros.outros) avisos.push('apareceu um centro de resultado que não conheço, caiu fora da quebra');
+
+  if(avisos.length){
+    statusEl.style.color = 'var(--amber)';
+    statusEl.textContent = 'Li: ' + lido.achou.join(', ') + '. Atenção: ' + avisos.join('; ') + '.';
+  } else {
+    statusEl.style.color = 'var(--teal)';
+    statusEl.textContent = 'Li do relatório: ' + lido.achou.join(', ') + '. Os números fecham entre si. Confira e salve.';
+  }
+}
+
+document.getElementById('rec-pdf').addEventListener('change', async e=>{
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const statusEl = document.getElementById('rec-colar-status');
+  statusEl.style.color = 'var(--mist)';
+  statusEl.textContent = 'Lendo o PDF...';
+  try{
+    const texto = await textoDoPdf(file);
+    aplicarLeituraERP(texto, 'pdf');
+  }catch(err){
+    console.error(err);
+    statusEl.style.color = 'var(--ember)';
+    statusEl.textContent = 'Não consegui ler esse PDF (' + (err.message || 'erro') + '). Cole o texto do relatório no campo abaixo.';
+  }
+});
+
+document.getElementById('rec-btn-ler').addEventListener('click', ()=>{
+  aplicarLeituraERP(document.getElementById('rec-colar').value, 'texto');
+});
+
+document.getElementById('rec-btn-save').addEventListener('click', async ()=>{
+  const id = document.getElementById('rec-edit-id').value;
+  const mes = document.getElementById('rec-mes').value;
+  const empresa = document.getElementById('rec-empresa').value;
+  const canal = document.getElementById('rec-canal').value;
+  const faturamento = Number(document.getElementById('rec-faturamento').value) || 0;
+  const notas = Number(document.getElementById('rec-notas').value) || 0;
+  let ticketMedio = Number(document.getElementById('rec-ticket').value) || 0;
+  if(!ticketMedio && notas) ticketMedio = faturamento / notas;
+
+  if(!mes){ alert('Escolha o mês de referência.'); return; }
+  if(!faturamento){ alert('Informe o faturamento do mês.'); return; }
+
+  const duplicada = receitas.find(r=> r.mes===mes && r.empresa===empresa && r.canal===canal && r.id!==id);
+  if(duplicada && !confirm(`Já existe um lançamento de ${labelMes(mes)} para ${empresa} · ${canal}. Quer salvar assim mesmo?`)) return;
+
+  const dados = {
+    mes, empresa, canal, faturamento, notas, ticketMedio,
+    maracuja: Number(document.getElementById('rec-maracuja').value) || 0,
+    diversas: Number(document.getElementById('rec-diversas').value) || 0,
+    sementes: Number(document.getElementById('rec-sementes').value) || 0,
+    revenda: Number(document.getElementById('rec-revenda').value) || 0,
+    oleo: Number(document.getElementById('rec-oleo').value) || 0,
+    obs: document.getElementById('rec-obs').value.trim()
+  };
+  CAMPOS_CULTIVAR.forEach(c=>{
+    dados[c.valor] = Number(document.getElementById('rec-'+c.valor).value) || 0;
+    dados[c.qtd] = Number(document.getElementById('rec-'+c.qtd).value) || 0;
+  });
+
+  if(id){
+    const alvo = receitas.find(r=>r.id===id);
+    if(alvo) Object.assign(alvo, dados);
+  } else {
+    receitas.push({id: uid(), ...dados});
+  }
+
+  closeRecModal();
+  renderReceita();
+  await saveReceita();
+});
+
+['rc-ano','rc-empresa','rc-canal','rc-medida'].forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) el.addEventListener('change', renderReceita);
+});
+
 async function initAll(){
   await loadData();
   await loadFinData();
+  await loadReceitaData();
   switchTab('demandas');
 }
 initAll();
