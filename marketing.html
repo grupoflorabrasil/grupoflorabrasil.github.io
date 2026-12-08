@@ -1227,6 +1227,14 @@ body{
 }
 .grafico-legenda span{display:flex;align-items:center;gap:5px;}
 .grafico-legenda i{width:9px;height:9px;border-radius:50%;display:inline-block;}
+.saz-detalhe{margin-top:4px;}
+.saz-detalhe > summary{
+  cursor:pointer;font-size:12.5px;font-weight:600;color:var(--mist);
+  padding:8px 0;list-style:none;
+}
+.saz-detalhe > summary::before{content:'▸ ';}
+.saz-detalhe[open] > summary::before{content:'▾ ';}
+.saz-detalhe > summary:hover{color:var(--paper);}
 .grafico-nota{font-size:12px;color:var(--text-muted-on-paper);margin-top:8px;line-height:1.5;}
 .grafico-nota b{color:var(--paper);}
 .rec-lote{display:flex;flex-direction:column;gap:6px;margin-top:12px;}
@@ -4097,36 +4105,72 @@ function renderGraficoCultivar(linhas){
   const el = document.getElementById('rec-grafico-cultivar');
   if(!el) return;
   const medida = medidaAtual();
+  const seletorTipo = document.getElementById('rc-tipo');
+  const par = PARES_FB[seletorTipo ? seletorTipo.value : 'muda'] || PARES_FB.muda;
   const ano = anoDaSazonalidade(linhas);
   const doAno = linhas.filter(l=> l.mes.slice(0,4) === ano);
-  if(doAno.length < 2){ el.innerHTML = ''; return; }
+  if(!ano || doAno.length < 2){ el.innerHTML = ''; return; }
 
-  const mesesComDado = Array.from(new Set(doAno.map(l=> parseInt(l.mes.slice(5,7),10) - 1))).sort((a,b)=>a-b);
-  const temAlgo = doAno.some(l=> CAMPOS_CULTIVAR.some(c=> valorCategoria(l, c, medida) > 0));
-  if(!temAlgo){ el.innerHTML = ''; return; }
+  const campoA = medida === 'qtd' ? par.a.qtd : par.a.valor;
+  const campoB = medida === 'qtd' ? par.b.qtd : par.b.valor;
+  const unidade = medida === 'qtd' ? par.a.unidade : 'R$';
 
-  const series = CAMPOS_CULTIVAR.map(c=>{
-    const valores = new Array(12).fill(null);
-    doAno.forEach(l=>{
-      const i = parseInt(l.mes.slice(5,7),10) - 1;
-      if(i < 0 || i > 11) return;
-      valores[i] = (valores[i] || 0) + valorCategoria(l, c, medida);
-    });
-    return {cat: c, label: c.label, valores: valores};
+  const meses = [];
+  doAno.slice().sort((x,y)=> x.mes.localeCompare(y.mes)).forEach(l=>{
+    const i = parseInt(l.mes.slice(5,7),10) - 1;
+    let alvo = meses.find(m=>m.indice === i);
+    if(!alvo){ alvo = {indice:i, a:0, b:0}; meses.push(alvo); }
+    alvo.a += Number(l[campoA]) || 0;
+    alvo.b += Number(l[campoB]) || 0;
   });
+  if(!meses.some(m=> m.a > 0 || m.b > 0)){ el.innerHTML = ''; return; }
 
-  const legenda = series.map((s,i)=>
-    `<span><i style="background:${CORES_CULTIVAR[i % CORES_CULTIVAR.length]};"></i>${escapeHtml(s.label)}</span>`
-  ).join('');
+  const L = 900, A = 300, topo = 36, base = 40, lado = 16;
+  const maximo = Math.max.apply(null, meses.map(m=> Math.max(m.a, m.b))) || 1;
+  const alturaUtil = A - topo - base;
+  const faixa = (L - lado*2) / meses.length;
+  const vao = Math.min(7, faixa * 0.08);
+  const larguraBarra = Math.min(34, (faixa * 0.62 - vao) / 2);
+
+  const grupos = meses.map((m, i)=>{
+    const centro = lado + faixa * i + faixa/2;
+    const desenha = (valor, deslocamento, cor, nome)=>{
+      const altura = (valor / maximo) * alturaUtil;
+      const y = topo + (alturaUtil - altura);
+      const x = centro + deslocamento;
+      const rotulo = valor
+        ? `<text x="${(x + larguraBarra/2).toFixed(1)}" y="${(y - 8).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#3d4a43">${escapeHtml(rotuloCurto(valor))}</text>`
+        : '';
+      return `<g><title>${escapeHtml(`${nome} em ${MESES_CURTOS[m.indice]}: ${formataValorPar(valor, unidade)}`)}</title>
+        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${larguraBarra.toFixed(1)}" height="${Math.max(altura, valor ? 2 : 0).toFixed(1)}" rx="3" fill="${cor}" opacity="0.92"></rect>
+        ${rotulo}</g>`;
+    };
+    return desenha(m.a, -larguraBarra - vao/2, COR_FB200, 'FB 200')
+         + desenha(m.b, vao/2, COR_FB300, 'FB 300')
+         + `<text x="${centro.toFixed(1)}" y="${(A - 14).toFixed(1)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" fill="#6f6a5c">${MESES_CURTOS[m.indice]}</text>`;
+  }).join('');
+
+  const totalA = meses.reduce((s,m)=>s+m.a,0);
+  const totalB = meses.reduce((s,m)=>s+m.b,0);
+  const picoA = meses.reduce((melhor,m)=> m.a > melhor.a ? m : melhor, meses[0]);
+  const picoB = meses.reduce((melhor,m)=> m.b > melhor.b ? m : melhor, meses[0]);
 
   el.innerHTML = `
     <div class="saz-head">
-      <h3>Sazonalidade por cultivar</h3>
-      <span class="saz-sub">${medida === 'valor' ? 'em R$' : 'em quantidade vendida'}, ${escapeHtml(ano)}</span>
+      <h3>FB 200 e FB 300 mês a mês</h3>
+      <span class="saz-sub">${escapeHtml(par.label)}, ${medida === 'qtd' ? 'em quantidade' : 'em R$'}, ${escapeHtml(ano)}</span>
     </div>
     <div class="grafico-wrap">
-      <div class="grafico-legenda">${legenda}</div>
-      ${graficoLinhas(series, mesesComDado, (s,i,v)=> `${s.label} em ${MESES_CURTOS[i]}: ${formataMedidaCheia(v, s.cat, medida)}`)}
+      <div class="grafico-legenda">
+        <span><i style="background:${COR_FB200};"></i>FB 200</span>
+        <span><i style="background:${COR_FB300};"></i>FB 300</span>
+      </div>
+      <svg viewBox="0 0 ${L} ${A}" role="img">${grupos}</svg>
+      <div class="grafico-nota">
+        A <b>FB 200</b> vendeu mais em <b>${MESES_CURTOS[picoA.indice]}</b>, ${escapeHtml(formataValorPar(picoA.a, unidade))}.
+        A <b>FB 300</b> vendeu mais em <b>${MESES_CURTOS[picoB.indice]}</b>, ${escapeHtml(formataValorPar(picoB.b, unidade))}.
+        No ano somam ${escapeHtml(formataValorPar(totalA, unidade))} e ${escapeHtml(formataValorPar(totalB, unidade))}.
+      </div>
     </div>`;
 }
 
@@ -4226,6 +4270,8 @@ function renderSazonalidade(linhas){
   const rotuloMedida = medida === 'valor' ? 'em R$' : 'em quantidade vendida';
 
   el.innerHTML = `
+    <details class="saz-detalhe">
+    <summary>Ver a tabela com todos os números</summary>
     <div class="saz-head">
       <h3>Sazonalidade ${escapeHtml(ano)}</h3>
       <span class="saz-sub">maracujá por cultivar, ${rotuloMedida}. Quanto mais escuro, mais forte o mês.</span>
@@ -4234,7 +4280,8 @@ function renderSazonalidade(linhas){
       <thead><tr><th class="saz-cat">Categoria</th>${cabecalho}<th></th></tr></thead>
       <tbody>${linhasHtml}</tbody>
     </table>
-    <div class="saz-legenda">Um ponto quer dizer que o mês ainda não foi lançado, e é diferente de zero, que é mês lançado sem venda daquela categoria.</div>`;
+    <div class="saz-legenda">Um ponto quer dizer que o mês ainda não foi lançado, e é diferente de zero, que é mês lançado sem venda daquela categoria.</div>
+    </details>`;
 }
 
 function renderVariacao(linhas){
