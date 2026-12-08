@@ -1235,6 +1235,14 @@ body{
 .saz-detalhe > summary::before{content:'▸ ';}
 .saz-detalhe[open] > summary::before{content:'▾ ';}
 .saz-detalhe > summary:hover{color:var(--paper);}
+.pizza-par{display:flex;gap:18px;flex-wrap:wrap;}
+.pizza-par > div{flex:1 1 320px;min-width:300px;}
+.pizza-legenda{display:flex;flex-direction:column;gap:7px;margin-top:4px;}
+.pizza-item{display:flex;align-items:baseline;gap:8px;font-size:12.5px;color:var(--paper);}
+.pizza-item i{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none;}
+.pizza-item .pizza-nome{flex:1;}
+.pizza-item .pizza-num{font-family:'IBM Plex Mono',monospace;color:var(--text-muted-on-paper);}
+.pizza-item .pizza-pct{font-family:'IBM Plex Mono',monospace;font-weight:600;min-width:42px;text-align:right;}
 .grafico-nota{font-size:12px;color:var(--text-muted-on-paper);margin-top:8px;line-height:1.5;}
 .grafico-nota b{color:var(--paper);}
 .rec-lote{display:flex;flex-direction:column;gap:6px;margin-top:12px;}
@@ -1432,8 +1440,12 @@ body{
     </div>
 
     <div class="grafico-bloco" id="rec-grafico-receita"></div>
-    <div class="grafico-bloco" id="rec-grafico-lideranca"></div>
+    <div class="grafico-bloco" id="rec-pizzas"></div>
     <div class="grafico-bloco" id="rec-grafico-cultivar"></div>
+    <div class="grafico-bloco" id="rec-grafico-tipos"></div>
+    <div class="grafico-bloco" id="rec-grafico-anos"></div>
+    <div class="grafico-bloco" id="rec-grafico-trimestre"></div>
+    <div class="grafico-bloco" id="rec-grafico-semestre"></div>
     <div class="saz-bloco" id="rec-sazonalidade"></div>
     <div class="saz-bloco" id="rec-variacao"></div>
 
@@ -2480,7 +2492,7 @@ function groupByMonth(items, dateFieldOrFn){
   if(groups['sem-data']) sortedKeys.push('sem-data');
   return sortedKeys.map(key=>({
     key,
-    label: key === 'sem-data' ? 'Sem data definida' : monthLabelFromKey(key),
+    label: key === 'sem-data' ? 'Projetos pausados' : monthLabelFromKey(key),
     items: groups[key]
   }));
 }
@@ -3853,13 +3865,30 @@ function midiaDoMes(mes, empresa){
     .reduce((s,p)=> s + (Number(p.valor)||0), 0);
 }
 
+let anoJaEscolhido = false;
+
 function atualizaFiltroAnos(){
   const sel = document.getElementById('rc-ano');
   if(!sel) return;
   const atual = sel.value;
   const anos = Array.from(new Set(receitas.map(r=>r.mes.slice(0,4)).filter(Boolean))).sort().reverse();
   sel.innerHTML = '<option value="">Todos os anos</option>' + anos.map(a=>`<option>${a}</option>`).join('');
-  if(anos.indexOf(atual) >= 0) sel.value = atual;
+  if(anos.indexOf(atual) >= 0){
+    sel.value = atual;
+    return;
+  }
+  // na primeira vez abre no ano corrente, para o cartão não somar anos diferentes
+  if(!anoJaEscolhido && anos.length){
+    const corrente = String(new Date().getFullYear());
+    sel.value = anos.indexOf(corrente) >= 0 ? corrente : anos[0];
+    anoJaEscolhido = true;
+  }
+}
+
+function rotuloPeriodoReceita(){
+  const sel = document.getElementById('rc-ano');
+  const ano = sel ? sel.value : '';
+  return ano ? ('Receita em ' + ano) : 'Receita de todos os anos';
 }
 
 function renderRecSummary(linhas){
@@ -3874,7 +3903,7 @@ function renderRecSummary(linhas){
 
   const chipRec = `
     <div class="cat-chip-media">
-      <div class="cat-label">Receita no período</div>
+      <div class="cat-label">${escapeHtml(rotuloPeriodoReceita())}</div>
       <div class="cat-valor">${formatBRL(totalRec)}</div>
       <div class="media-breakdown">
         <div class="media-breakdown-row"><span class="plat-nome">Meses lançados</span><span class="plat-valor">${linhas.length}</span></div>
@@ -3993,90 +4022,112 @@ const PARES_FB = {
 const COR_FB200 = '#1b7a4b';
 const COR_FB300 = '#e07b1f';
 
-// quem lidera cada mês: barra de 100% por mês, com a marca dos 50%
-function renderGraficoLideranca(linhas){
-  const el = document.getElementById('rec-grafico-lideranca');
-  if(!el) return;
-  const medida = medidaAtual();
-  const seletorTipo = document.getElementById('rc-tipo');
-  const chaveTipo = seletorTipo ? seletorTipo.value : 'muda';
-  const par = PARES_FB[chaveTipo] || PARES_FB.muda;
-  const ano = anoDaSazonalidade(linhas);
-  const doAno = linhas.filter(l=> l.mes.slice(0,4) === ano);
-  if(!ano || doAno.length < 2){ el.innerHTML = ''; return; }
-
-  const campoA = medida === 'qtd' ? par.a.qtd : par.a.valor;
-  const campoB = medida === 'qtd' ? par.b.qtd : par.b.valor;
-
-  const meses = new Array(12).fill(null).map(()=>({a:0, b:0, lancado:false}));
-  doAno.forEach(l=>{
-    const i = parseInt(l.mes.slice(5,7),10) - 1;
-    if(i < 0 || i > 11) return;
-    meses[i].lancado = true;
-    meses[i].a += Number(l[campoA]) || 0;
-    meses[i].b += Number(l[campoB]) || 0;
-  });
-
-  const comVenda = meses.filter(m=> m.lancado && (m.a + m.b) > 0);
-  if(!comVenda.length){ el.innerHTML = ''; return; }
-
-  const L = 900, alturaLinha = 26, topo = 10, base = 22, esq = 52, dir = 92;
-  const A = topo + alturaLinha * 12 + base;
-  const larguraUtil = L - esq - dir;
-  const unidade = medida === 'qtd' ? par.a.unidade : 'R$';
-
-  const linhasSvg = meses.map((m, i)=>{
-    const y = topo + alturaLinha * i;
-    const total = m.a + m.b;
-    const rotuloMes = `<text x="${esq - 12}" y="${(y + 15).toFixed(1)}" text-anchor="end" font-family="Inter, sans-serif" font-size="12" fill="${total ? '#6f6a5c' : '#c3bdae'}">${MESES_CURTOS[i]}</text>`;
-    if(!total){
-      return rotuloMes + `<rect x="${esq}" y="${(y + 5).toFixed(1)}" width="${larguraUtil}" height="14" rx="4" fill="rgba(62,53,33,0.05)"></rect>`;
-    }
-    const fracao = m.a / total;
-    const largA = larguraUtil * fracao;
-    const pct = Math.round(fracao * 100);
-    const titulo = `${MESES_CURTOS[i]}: FB 200 ${formataValorPar(m.a, unidade)} (${pct}%), FB 300 ${formataValorPar(m.b, unidade)} (${100-pct}%)`;
-    return rotuloMes + `<g><title>${escapeHtml(titulo)}</title>
-      <rect x="${esq}" y="${(y + 5).toFixed(1)}" width="${Math.max(largA,0).toFixed(1)}" height="14" rx="4" fill="${COR_FB200}" opacity="0.9"></rect>
-      <rect x="${(esq + largA).toFixed(1)}" y="${(y + 5).toFixed(1)}" width="${Math.max(larguraUtil - largA, 0).toFixed(1)}" height="14" rx="4" fill="${COR_FB300}" opacity="0.9"></rect>
-      <text x="${(L - dir + 10)}" y="${(y + 16).toFixed(1)}" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="${fracao >= 0.5 ? COR_FB200 : COR_FB300}">${fracao >= 0.5 ? 'FB 200' : 'FB 300'} ${Math.max(pct, 100-pct)}%</text>
-    </g>`;
-  }).join('');
-
-  const meio = esq + larguraUtil/2;
-  const marcaMeio = `<line x1="${meio}" y1="${topo}" x2="${meio}" y2="${(topo + alturaLinha*12).toFixed(1)}" stroke="#15211b" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="3 3"></line>
-    <text x="${meio}" y="${(A - 6).toFixed(1)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#9a9483">metade a metade</text>`;
-
-  const lidera200 = comVenda.filter(m=> m.a >= m.b).length;
-  const lidera300 = comVenda.length - lidera200;
-  const totalA = comVenda.reduce((s,m)=>s+m.a,0);
-  const totalB = comVenda.reduce((s,m)=>s+m.b,0);
-  const mandaNoAno = totalA >= totalB ? 'FB 200' : 'FB 300';
-
-  el.innerHTML = `
-    <div class="saz-head">
-      <h3>Quem lidera cada mês em ${escapeHtml(ano)}</h3>
-      <span class="saz-sub">${escapeHtml(par.label)}, ${medida === 'qtd' ? 'por quantidade vendida' : 'por faturamento'}</span>
-    </div>
-    <div class="grafico-wrap">
-      <div class="grafico-legenda">
-        <span><i style="background:${COR_FB200};"></i>FB 200</span>
-        <span><i style="background:${COR_FB300};"></i>FB 300</span>
-      </div>
-      <svg viewBox="0 0 ${L} ${A}" role="img">${marcaMeio}${linhasSvg}</svg>
-      <div class="grafico-nota">
-        Em ${escapeHtml(comVenda.length)} ${comVenda.length === 1 ? 'mês com venda' : 'meses com venda'},
-        a <b>FB 200 lidera ${lidera200}</b> e a <b>FB 300 lidera ${lidera300}</b>.
-        No acumulado do ano quem vende mais é a <b>${mandaNoAno}</b>,
-        com ${escapeHtml(formataValorPar(Math.max(totalA,totalB), unidade))} contra ${escapeHtml(formataValorPar(Math.min(totalA,totalB), unidade))}.
-      </div>
-    </div>`;
-}
-
 function formataValorPar(n, unidade){
   if(unidade === 'R$') return formatBRL(n);
   const casas = unidade === 'kg' ? 3 : 0;
   return Number(n).toLocaleString('pt-BR', {maximumFractionDigits: casas}) + ' ' + unidade;
+}
+
+// rosca: pedaço do todo, com a legenda ao lado em vez de texto dentro da fatia
+function rosca(fatias, totalRotulo){
+  const total = fatias.reduce((s,f)=> s + f.valor, 0);
+  if(!total) return '';
+  const T = 240, cx = T/2, cy = T/2, raio = 104, buraco = 62;
+
+  let anguloAtual = -Math.PI/2;
+  const caminhos = fatias.map(f=>{
+    const fracao = f.valor / total;
+    if(fracao <= 0) return '';
+    // fatia única: círculo inteiro, porque o arco de 360 graus não desenha
+    if(fracao >= 0.9999){
+      return `<g><title>${escapeHtml(f.nome + ': ' + formatBRL(f.valor) + ' (100%)')}</title>
+        <circle cx="${cx}" cy="${cy}" r="${(raio+buraco)/2}" fill="none" stroke="${f.cor}" stroke-width="${raio-buraco}"></circle></g>`;
+    }
+    const inicio = anguloAtual;
+    const fim = anguloAtual + fracao * Math.PI * 2;
+    anguloAtual = fim;
+    const grande = (fim - inicio) > Math.PI ? 1 : 0;
+    const p = (ang, r)=> `${(cx + Math.cos(ang)*r).toFixed(2)} ${(cy + Math.sin(ang)*r).toFixed(2)}`;
+    const d = `M ${p(inicio, raio)} A ${raio} ${raio} 0 ${grande} 1 ${p(fim, raio)} L ${p(fim, buraco)} A ${buraco} ${buraco} 0 ${grande} 0 ${p(inicio, buraco)} Z`;
+    return `<g><title>${escapeHtml(`${f.nome}: ${formatBRL(f.valor)} (${Math.round(fracao*100)}%)`)}</title>
+      <path d="${d}" fill="${f.cor}" opacity="0.92"></path></g>`;
+  }).join('');
+
+  const centro = `
+    <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="17" fill="#15211b">${escapeHtml(rotuloMiudo(total))}</text>
+    <text x="${cx}" y="${cy + 15}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#9a9483">${escapeHtml(totalRotulo)}</text>`;
+
+  const legenda = fatias.filter(f=> f.valor > 0).map(f=>{
+    const pct = Math.round((f.valor/total)*100);
+    return `<div class="pizza-item">
+      <i style="background:${f.cor};"></i>
+      <span class="pizza-nome">${escapeHtml(f.nome)}</span>
+      <span class="pizza-num">${escapeHtml(formatBRL(f.valor))}</span>
+      <span class="pizza-pct">${pct}%</span>
+    </div>`;
+  }).join('');
+
+  return `<svg viewBox="0 0 ${T} ${T}" role="img" style="max-width:240px;margin:0 auto;">${caminhos}${centro}</svg>
+    <div class="pizza-legenda">${legenda}</div>`;
+}
+
+function renderPizzas(linhas){
+  const el = document.getElementById('rec-pizzas');
+  if(!el) return;
+  const ano = anoDaSazonalidade(linhas);
+  const doAno = linhas.filter(l=> l.mes.slice(0,4) === ano);
+  if(!ano || !doAno.length){ el.innerHTML = ''; return; }
+
+  const soma = campo => doAno.reduce((s,l)=> s + (Number(l[campo]) || 0), 0);
+  const faturamento = doAno.reduce((s,l)=> s + l.faturamento, 0);
+
+  // de onde vem a receita, pelos centros de resultado do relatório
+  const centros = [
+    {nome:'Mudas de maracujá', valor: soma('maracuja'), cor:'#1b7a4b'},
+    {nome:'Sementes',          valor: soma('sementes'), cor:'#2c7ad0'},
+    {nome:'Mudas diversas',    valor: soma('diversas'), cor:'#e07b1f'},
+    {nome:'Revenda',           valor: soma('revenda'),  cor:'#8a5cd0'},
+    {nome:'Óleo e resíduos',   valor: soma('oleo'),     cor:'#0f8a8a'}
+  ];
+  const somaCentros = centros.reduce((s,c)=> s + c.valor, 0);
+  const resto = faturamento - somaCentros;
+  if(resto > Math.max(1, faturamento * 0.005)){
+    centros.push({nome:'Outros', valor: resto, cor:'#9a9483'});
+  }
+  const temCentros = centros.some(c=> c.valor > 0);
+
+  // FB 200 contra FB 300, somando muda, enxertada e semente
+  const fb200 = soma('mudaFb200') + soma('enxFb200') + soma('semFb200');
+  const fb300 = soma('mudaFb300') + soma('enxFb300') + soma('semFb300');
+  const cultivares = [
+    {nome:'FB 200', valor: fb200, cor: COR_FB200},
+    {nome:'FB 300', valor: fb300, cor: COR_FB300}
+  ];
+  const temCultivar = (fb200 + fb300) > 0;
+
+  if(!temCentros && !temCultivar){ el.innerHTML = ''; return; }
+
+  const parteCentros = temCentros ? `
+    <div>
+      <div class="saz-head"><h3>De onde vem a receita</h3></div>
+      <div class="grafico-wrap">${rosca(centros, 'no ano')}</div>
+    </div>` : '';
+
+  const parteCultivar = temCultivar ? `
+    <div>
+      <div class="saz-head"><h3>FB 200 e FB 300 no ano</h3></div>
+      <div class="grafico-wrap">
+        ${rosca(cultivares, 'por cultivar')}
+        <div class="grafico-nota">Aqui entram só as linhas identificadas por cultivar, somando muda, enxertada e semente. O que o relatório não separa por cultivar fica de fora desta rosca.</div>
+      </div>
+    </div>` : '';
+
+  el.innerHTML = `
+    <div class="saz-head">
+      <h3>Composição de ${escapeHtml(ano)}</h3>
+      <span class="saz-sub">o ano inteiro somado, em R$</span>
+    </div>
+    <div class="pizza-par">${parteCentros}${parteCultivar}</div>`;
 }
 
 function renderGraficoReceita(linhas){
@@ -4099,6 +4150,225 @@ function renderGraficoReceita(linhas){
       <span class="saz-sub">passe o mouse para ver o valor cheio</span>
     </div>
     <div class="grafico-wrap">${graficoBarras(pontos, p=> `${p.rotulo}: ${formatBRL(p.valor)}${p.midia ? ' · mídia ' + formatBRL(p.midia) : ''}`)}</div>`;
+}
+
+const TIPOS_PRODUTO = [
+  {label:'Muda',       campos:['mudaFb200','mudaFb300'], cor:'#1b7a4b'},
+  {label:'Enxertada',  campos:['enxFb200','enxFb300'],   cor:'#e07b1f'},
+  {label:'Semente',    campos:['semFb200','semFb300'],   cor:'#2c7ad0'}
+];
+
+// número bem curto, para caber em barra estreita
+function rotuloMiudo(n){
+  if(!n) return '';
+  const abs = Math.abs(n);
+  if(abs >= 1000000) return (n/1000000).toLocaleString('pt-BR',{maximumFractionDigits:1}) + 'M';
+  if(abs >= 1000) return Math.round(n/1000).toLocaleString('pt-BR') + 'k';
+  return Math.round(n).toLocaleString('pt-BR');
+}
+
+// muda, enxertada e semente lado a lado, mês a mês, sempre em R$
+const CORES_ANO = ['#1b7a4b','#e07b1f','#2c7ad0','#8a5cd0','#c0392b'];
+
+function anosDe(linhas){
+  return Array.from(new Set(linhas.map(l=> l.mes.slice(0,4)))).sort();
+}
+
+// desenho comum: grupos de barras, uma barra por ano
+function barrasPorGrupo(grupos, anos, formatar){
+  const L = 900, A = 300, topo = 36, base = 40, lado = 16;
+  let maximo = 0;
+  grupos.forEach(g=> anos.forEach(a=>{ if((g.porAno[a]||0) > maximo) maximo = g.porAno[a]; }));
+  maximo = maximo || 1;
+  const alturaUtil = A - topo - base;
+  const faixa = (L - lado*2) / grupos.length;
+  const vao = Math.min(5, faixa * 0.05);
+  const larguraBarra = Math.min(40, (faixa * 0.72 - vao*(anos.length-1)) / anos.length);
+  const largaTotal = larguraBarra*anos.length + vao*(anos.length-1);
+
+  const desenho = grupos.map((g, gi)=>{
+    const centro = lado + faixa * gi + faixa/2;
+    const barras = anos.map((ano, k)=>{
+      const valor = g.porAno[ano] || 0;
+      const altura = (valor / maximo) * alturaUtil;
+      const y = topo + (alturaUtil - altura);
+      const x = centro - largaTotal/2 + k * (larguraBarra + vao);
+      const incompleto = g.incompleto && g.incompleto[ano];
+      const rotulo = valor
+        ? `<text x="${(x + larguraBarra/2).toFixed(1)}" y="${(y - 7).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#3d4a43">${escapeHtml(rotuloMiudo(valor))}${incompleto ? '*' : ''}</text>`
+        : '';
+      return `<g><title>${escapeHtml(formatar(g, ano, valor))}</title>
+        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${larguraBarra.toFixed(1)}" height="${Math.max(altura, valor ? 2 : 0).toFixed(1)}" rx="3" fill="${CORES_ANO[k % CORES_ANO.length]}" opacity="${incompleto ? 0.55 : 0.92}"></rect>
+        ${rotulo}</g>`;
+    }).join('');
+    return barras + `<text x="${centro.toFixed(1)}" y="${(A - 14).toFixed(1)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" fill="#6f6a5c">${escapeHtml(g.rotulo)}</text>`;
+  }).join('');
+
+  return `<svg viewBox="0 0 ${L} ${A}" role="img">${desenho}</svg>`;
+}
+
+function legendaAnos(anos){
+  return anos.map((a,i)=> `<span><i style="background:${CORES_ANO[i % CORES_ANO.length]};"></i>${escapeHtml(a)}</span>`).join('');
+}
+
+function renderComparativoAnos(linhas){
+  const el = document.getElementById('rec-grafico-anos');
+  if(!el) return;
+  const anos = anosDe(linhas);
+  if(anos.length < 2){
+    el.innerHTML = `<div class="saz-head"><h3>Comparativo entre os anos</h3></div>
+      <div class="grafico-nota">Por enquanto só existe ${escapeHtml(anos[0] || 'um ano')} lançado. Assim que você lançar o primeiro mês de outro ano, este gráfico aparece sozinho, com um ano ao lado do outro mês a mês.</div>`;
+    return;
+  }
+
+  const grupos = MESES_CURTOS.map((m,i)=>{
+    const porAno = {};
+    anos.forEach(a=>{ porAno[a] = 0; });
+    linhas.forEach(l=>{
+      if(parseInt(l.mes.slice(5,7),10) - 1 !== i) return;
+      porAno[l.mes.slice(0,4)] += l.faturamento;
+    });
+    return {rotulo:m, porAno:porAno};
+  }).filter(g=> anos.some(a=> g.porAno[a] > 0));
+
+  const totais = {};
+  anos.forEach(a=>{ totais[a] = linhas.filter(l=> l.mes.slice(0,4) === a).reduce((s,l)=>s+l.faturamento,0); });
+  const mesesPorAno = {};
+  anos.forEach(a=>{ mesesPorAno[a] = new Set(linhas.filter(l=> l.mes.slice(0,4)===a).map(l=>l.mes)).size; });
+
+  const ultimo = anos[anos.length-1], penultimo = anos[anos.length-2];
+  const difere = mesesPorAno[ultimo] !== mesesPorAno[penultimo];
+  const variacao = totais[penultimo] ? ((totais[ultimo] - totais[penultimo]) / totais[penultimo]) * 100 : null;
+
+  el.innerHTML = `
+    <div class="saz-head">
+      <h3>Comparativo entre os anos</h3>
+      <span class="saz-sub">receita mês a mês, em R$</span>
+    </div>
+    <div class="grafico-wrap">
+      <div class="grafico-legenda">${legendaAnos(anos)}</div>
+      ${barrasPorGrupo(grupos, anos, (g,a,v)=> `${a}, ${g.rotulo}: ${formatBRL(v)}`)}
+      <div class="grafico-nota">
+        ${anos.map(a=> `<b>${a}</b>: ${formatBRL(totais[a])} em ${mesesPorAno[a]} ${mesesPorAno[a]===1?'mês':'meses'}`).join('. ')}.
+        ${variacao === null ? '' : `De ${penultimo} para ${ultimo} a receita ${variacao >= 0 ? 'subiu' : 'caiu'} ${Math.abs(variacao).toLocaleString('pt-BR',{maximumFractionDigits:1})}%.`}
+        ${difere ? ` Atenção: os anos têm número diferente de meses lançados, então o total de um não é comparável direto com o do outro.` : ''}
+      </div>
+    </div>`;
+}
+
+function renderComparativoPeriodo(linhas, tipo){
+  const el = document.getElementById('rec-grafico-' + tipo);
+  if(!el) return;
+  const anos = anosDe(linhas);
+  if(!anos.length){ el.innerHTML = ''; return; }
+
+  const blocos = tipo === 'trimestre'
+    ? [{rotulo:'1º tri', meses:[0,1,2]}, {rotulo:'2º tri', meses:[3,4,5]}, {rotulo:'3º tri', meses:[6,7,8]}, {rotulo:'4º tri', meses:[9,10,11]}]
+    : [{rotulo:'1º semestre', meses:[0,1,2,3,4,5]}, {rotulo:'2º semestre', meses:[6,7,8,9,10,11]}];
+
+  const grupos = blocos.map(b=>{
+    const porAno = {}, incompleto = {};
+    anos.forEach(a=>{
+      const doBloco = linhas.filter(l=> l.mes.slice(0,4) === a && b.meses.indexOf(parseInt(l.mes.slice(5,7),10) - 1) >= 0);
+      porAno[a] = doBloco.reduce((s,l)=>s+l.faturamento,0);
+      const lancados = new Set(doBloco.map(l=>l.mes)).size;
+      incompleto[a] = lancados > 0 && lancados < b.meses.length;
+    });
+    return {rotulo:b.rotulo, porAno:porAno, incompleto:incompleto, meses:b.meses};
+  }).filter(g=> anos.some(a=> g.porAno[a] > 0));
+
+  if(!grupos.length){ el.innerHTML = ''; return; }
+
+  const faltando = [];
+  grupos.forEach(g=> anos.forEach(a=>{ if(g.incompleto[a]) faltando.push(`${g.rotulo} de ${a}`); }));
+
+  const melhor = grupos.slice().sort((x,y)=> (y.porAno[anos[anos.length-1]]||0) - (x.porAno[anos[anos.length-1]]||0))[0];
+
+  el.innerHTML = `
+    <div class="saz-head">
+      <h3>Comparativo por ${tipo}</h3>
+      <span class="saz-sub">receita em R$</span>
+    </div>
+    <div class="grafico-wrap">
+      <div class="grafico-legenda">${legendaAnos(anos)}</div>
+      ${barrasPorGrupo(grupos, anos, (g,a,v)=> `${a}, ${g.rotulo}: ${formatBRL(v)}${g.incompleto[a] ? ' (período incompleto)' : ''}`)}
+      <div class="grafico-nota">
+        Em ${escapeHtml(anos[anos.length-1])}, o ${escapeHtml(melhor.rotulo)} é o mais forte, com ${escapeHtml(formatBRL(melhor.porAno[anos[anos.length-1]] || 0))}.
+        ${faltando.length ? `Marcados com asterisco e em cor mais clara, ainda sem todos os meses lançados: ${escapeHtml(faltando.join(', '))}.` : ''}
+      </div>
+    </div>`;
+}
+
+function renderGraficoTipos(linhas){
+  const el = document.getElementById('rec-grafico-tipos');
+  if(!el) return;
+  const ano = anoDaSazonalidade(linhas);
+  const doAno = linhas.filter(l=> l.mes.slice(0,4) === ano);
+  if(!ano || doAno.length < 2){ el.innerHTML = ''; return; }
+
+  const meses = [];
+  doAno.slice().sort((x,y)=> x.mes.localeCompare(y.mes)).forEach(l=>{
+    const i = parseInt(l.mes.slice(5,7),10) - 1;
+    let alvo = meses.find(m=>m.indice === i);
+    if(!alvo){ alvo = {indice:i, valores:TIPOS_PRODUTO.map(()=>0)}; meses.push(alvo); }
+    TIPOS_PRODUTO.forEach((t, k)=>{
+      t.campos.forEach(c=>{ alvo.valores[k] += Number(l[c]) || 0; });
+    });
+  });
+  if(!meses.some(m=> m.valores.some(v=> v > 0))){ el.innerHTML = ''; return; }
+
+  const L = 900, A = 300, topo = 36, base = 40, lado = 16;
+  let maximo = 0;
+  meses.forEach(m=> m.valores.forEach(v=>{ if(v > maximo) maximo = v; }));
+  maximo = maximo || 1;
+  const alturaUtil = A - topo - base;
+  const faixa = (L - lado*2) / meses.length;
+  const vao = Math.min(4, faixa * 0.05);
+  const larguraBarra = Math.min(22, (faixa * 0.70 - vao*2) / 3);
+
+  const grupos = meses.map(m=>{
+    const centro = lado + faixa * meses.indexOf(m) + faixa/2;
+    const largaTotal = larguraBarra*3 + vao*2;
+    const barras = m.valores.map((valor, k)=>{
+      const t = TIPOS_PRODUTO[k];
+      const altura = (valor / maximo) * alturaUtil;
+      const y = topo + (alturaUtil - altura);
+      const x = centro - largaTotal/2 + k * (larguraBarra + vao);
+      const rotulo = valor
+        ? `<text x="${(x + larguraBarra/2).toFixed(1)}" y="${(y - 7).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#3d4a43">${escapeHtml(rotuloMiudo(valor))}</text>`
+        : '';
+      return `<g><title>${escapeHtml(`${t.label} em ${MESES_CURTOS[m.indice]}: ${formatBRL(valor)}`)}</title>
+        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${larguraBarra.toFixed(1)}" height="${Math.max(altura, valor ? 2 : 0).toFixed(1)}" rx="3" fill="${t.cor}" opacity="0.92"></rect>
+        ${rotulo}</g>`;
+    }).join('');
+    return barras + `<text x="${centro.toFixed(1)}" y="${(A - 14).toFixed(1)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" fill="#6f6a5c">${MESES_CURTOS[m.indice]}</text>`;
+  }).join('');
+
+  const legenda = TIPOS_PRODUTO.map(t=>
+    `<span><i style="background:${t.cor};"></i>${escapeHtml(t.label)}</span>`
+  ).join('');
+
+  const totais = TIPOS_PRODUTO.map((t,k)=> ({
+    label: t.label,
+    total: meses.reduce((s,m)=> s + m.valores[k], 0),
+    pico: meses.reduce((melhor,m)=> m.valores[k] > melhor.valores[k] ? m : melhor, meses[0])
+  }));
+  const maior = totais.slice().sort((a,b)=> b.total - a.total)[0];
+
+  el.innerHTML = `
+    <div class="saz-head">
+      <h3>Muda, enxertada e semente mês a mês</h3>
+      <span class="saz-sub">em R$, ${escapeHtml(ano)}</span>
+    </div>
+    <div class="grafico-wrap">
+      <div class="grafico-legenda">${legenda}</div>
+      <svg viewBox="0 0 ${L} ${A}" role="img">${grupos}</svg>
+      <div class="grafico-nota">
+        No ano, quem mais fatura é a <b>${escapeHtml(maior.label)}</b>, ${escapeHtml(formatBRL(maior.total))}.
+        ${totais.map(t=> `A ${t.label.toLowerCase()} teve pico em <b>${MESES_CURTOS[t.pico.indice]}</b>`).join('. ')}.
+        Este gráfico fica sempre em R$, porque semente se conta em quilo e muda em unidade, e somar os dois não daria um número com sentido.
+      </div>
+    </div>`;
 }
 
 function renderGraficoCultivar(linhas){
@@ -4353,10 +4623,15 @@ function renderReceita(){
   const fEmpresa = document.getElementById('rc-empresa').value;
   const fCanal = document.getElementById('rc-canal').value;
 
-  const filtradas = receitas.filter(r=>{
-    if(fAno && r.mes.slice(0,4) !== fAno) return false;
+  // os comparativos entre anos ignoram o filtro de ano de propósito
+  const semFiltroDeAno = receitas.filter(r=>{
     if(fEmpresa && r.empresa !== fEmpresa) return false;
     if(fCanal && r.canal !== fCanal) return false;
+    return true;
+  });
+
+  const filtradas = semFiltroDeAno.filter(r=>{
+    if(fAno && r.mes.slice(0,4) !== fAno) return false;
     return true;
   }).sort((a,b)=> a.mes.localeCompare(b.mes));
 
@@ -4374,8 +4649,13 @@ function renderReceita(){
 
   renderRecSummary(linhas);
   renderGraficoReceita(linhas);
-  renderGraficoLideranca(linhas);
+  renderPizzas(linhas);
   renderGraficoCultivar(linhas);
+  renderGraficoTipos(linhas);
+  const linhasTodosAnos = semFiltroDeAno.map(r=>({...r, midia: midiaDoMes(r.mes, r.empresa)}));
+  renderComparativoAnos(linhasTodosAnos);
+  renderComparativoPeriodo(linhasTodosAnos, 'trimestre');
+  renderComparativoPeriodo(linhasTodosAnos, 'semestre');
   renderSazonalidade(linhas);
   renderVariacao(linhas);
   document.getElementById('rec-nota').innerHTML = 'A coluna de mídia vem sozinha do Financeiro: soma os pagamentos pagos do tipo Mídia no mesmo mês e na mesma empresa. A receita é a do canal inteiro, não só a venda que veio de anúncio, então leia a coluna de retorno como um indicador de eficiência, não como atribuição de campanha.';
